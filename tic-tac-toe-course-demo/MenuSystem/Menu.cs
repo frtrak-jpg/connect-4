@@ -122,6 +122,8 @@ public class Menu
 
         return userChoice;
     }
+    
+     
 
     // display menu
         // get user input
@@ -139,10 +141,82 @@ public class Menu
         {Console.WriteLine(item);} // probably need to add . value
     }
 
-    private void CloseMenu()
+    
+    
+    /*public string Runn() // this will start my menu up and run it
     {
         
-    }
+        var userChoice = " ";
+
+        do
+        {
+            Console.Clear();
+            DisplayMenu();
+            Console.Write("Please, select an OPTION: ");
+
+            string? userInput = Console.ReadLine();
+            
+            if (userInput == null)
+            {
+                Console.WriteLine("Invalid input");
+                continue;
+            }
+
+            userChoice = userInput.Trim().ToLower();
+            
+            if (MenuItems.ContainsKey(userChoice))
+            {
+                // need to find get a list of keys 
+            }
+
+
+            if (userChoice == "x" || userChoice == "m" || userChoice == "b")
+            {
+                
+                switch (userChoice)
+                {
+                    case "x":
+                        return userChoice;
+                        break;
+                    case "m":
+                        if (Level == EMenuLevel.First){Console.WriteLine("The main menu is already here.");}
+                        else {return userChoice;}
+                        break;
+                    case "b":
+                        if (Level == EMenuLevel.First) {Console.WriteLine("Cannot go back a level.");}
+                        else {return userChoice;}
+                        break;
+                }
+            }
+            else
+            {
+                // for everything besides exit, return and return to main
+                if (MenuItems.ContainsKey(userChoice)) // check if menu items has the key
+                {
+                    var returnValueFromMethodToRun = MenuItems[userChoice].MethodToRun?.Invoke();
+                    // invokes run^ and the next menu starts running
+                    
+                    if (returnValueFromMethodToRun == "x") // if we got and x then we exit to the menu before
+                    {
+      
+                        userChoice = "x";
+                    }
+                    else if (returnValueFromMethodToRun == "m" && Level != EMenuLevel.First)
+                    {
+                        userChoice = "m";
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("Invalid option. Please try again.");
+                }
+
+            }
+            Console.WriteLine();
+        } while (menuIsRunning);
+
+        return userChoice;
+    }*/
     
     
 }
