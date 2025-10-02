@@ -76,32 +76,31 @@ public class Menu
 
             if (userChoice == "x" || userChoice == "m" || userChoice == "b")
             {
-                menuIsRunning = false; // stops displaying the current // menu and moves to the other one
-
                 switch (userChoice)
                 {
                     case "x":
-                        int integ = (int)Level - 1;
-                        DisplayMenu();
-                        // exit game. check levels first and then invoke exit on every level
-                        // and then exit
-                        break;
+                    menuIsRunning = false;
+                    break;
                     case "m":
-                        // same thing here
+                        Console.WriteLine("The main menu is already here.");
                         break;
                     case "b":
-                        // go to the previous level
+                        if (Level != EMenuLevel.First)
+                        {
+                            Console.WriteLine("Cannot go back a level.");
+                        }
                         break;
                 }
             }
             else
             {
-                // for new games etc
-                if (MenuItems.ContainsKey(userChoice))
+                // for everything besides exit, return and return to main
+                if (MenuItems.ContainsKey(userChoice)) // check if menu items has the key
                 {
                     var returnValueFromMethodToRun = MenuItems[userChoice].MethodToRun?.Invoke();
-
-                    if (returnValueFromMethodToRun == "x")
+                    // invokes run^ and the next menu starts running
+                    
+                    if (returnValueFromMethodToRun == "x") // if we got and x then we exit to the menu before
                     {
                         menuIsRunning = false;
                         userChoice = "x";
