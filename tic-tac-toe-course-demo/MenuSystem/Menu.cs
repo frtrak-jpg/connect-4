@@ -54,13 +54,13 @@ public class Menu
 
     public string Run() // this will start my menu up and run it
     {
-        Console.Clear(); // clearing console for more convenient usage
 
         var menuIsRunning = true;
         var userChoice = " ";
 
         do
         {
+            Console.Clear();
             DisplayMenu();
             Console.Write("Please, select an OPTION: ");
 
@@ -76,19 +76,19 @@ public class Menu
 
             if (userChoice == "x" || userChoice == "m" || userChoice == "b")
             {
+                // TODO:need to make it all function and if smth is not there then dont invoke
                 switch (userChoice)
                 {
                     case "x":
-                    menuIsRunning = false;
-                    break;
+                        menuIsRunning = false;
+                        break;
                     case "m":
-                        Console.WriteLine("The main menu is already here.");
+                        if (Level == EMenuLevel.First){Console.WriteLine("The main menu is already here.");}
+                        else {menuIsRunning = false;}
                         break;
                     case "b":
-                        if (Level != EMenuLevel.First)
-                        {
-                            Console.WriteLine("Cannot go back a level.");
-                        }
+                        if (Level == EMenuLevel.First) {Console.WriteLine("Cannot go back a level.");}
+                        else {menuIsRunning = false;}
                         break;
                 }
             }
