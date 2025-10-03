@@ -166,6 +166,7 @@ public class Menu
             
             if (MenuItems.ContainsKey(userChoice))
             {
+                var returnValueFromMethodToRun = MenuItems[userChoice].MethodToRun?.Invoke();
                 // need to find get a list of keys 
             }
 

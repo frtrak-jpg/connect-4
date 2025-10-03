@@ -7,28 +7,28 @@ Console.WriteLine("Hello, GAME");
 
 
 
-var menu_level1 = new Menu("Tic-Tac-Toe Main Menu", EMenuLevel.First);
+var menu_level1 = new Menu("Connect-4 Main Menu", EMenuLevel.First);
 menu_level1.AddMenuItem("a", "New game", () =>
 {
   
     return "";
 });
 
-var menu_level2 = new Menu("Tic-Tac-Toe Level2 Menu", EMenuLevel.Second);
+var menu_level2 = new Menu("Connect-4 Level2 Menu", EMenuLevel.Second);
 menu_level2.AddMenuItem("a", "Level2 - Option A, returns b", () =>
 {
     Console.WriteLine("Level2 - Option A was called");
     return "b";
 });
 
-var menu_level3 = new Menu("Tic-Tac-Toe Level3 Menu", EMenuLevel.Deep);
+var menu_level3 = new Menu("Connect-4 Level3 Menu", EMenuLevel.Deep);
 menu_level3.AddMenuItem("a", "Level3 - Option A, returns m", () =>
 {
     Console.WriteLine("Level3 - Option A was called");
     return "m";
 });
 
-var menu_level4 = new Menu("Tic-Tac-Toe Level4 Menu", EMenuLevel.Deep);
+var menu_level4 = new Menu("Connect-4 Level4 Menu", EMenuLevel.Deep);
 menu_level4.AddMenuItem("a", "Level4 - Option A, returns z", () =>
 {
     Console.WriteLine("Level4 - Option A was called");
