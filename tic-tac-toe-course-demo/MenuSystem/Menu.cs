@@ -143,9 +143,9 @@ public class Menu
 
     
     
-    /*public string Runn() // this will start my menu up and run it
+    public string Runn() // this will start my menu up and run it
     {
-        
+        var menuIsRunning = true;
         var userChoice = " ";
 
         do
@@ -161,7 +161,7 @@ public class Menu
                 Console.WriteLine("Invalid input");
                 continue;
             }
-
+            
             userChoice = userInput.Trim().ToLower();
             
             if (MenuItems.ContainsKey(userChoice))
@@ -217,7 +217,7 @@ public class Menu
         } while (menuIsRunning);
 
         return userChoice;
-    }*/
+    }
     
     
 }

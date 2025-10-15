@@ -8,6 +8,8 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\BusinessLogicLayer\BusinessLogicLayer.csproj" />
+      <ProjectReference Include="..\ConsoleUI\ConsoleUI.csproj" />
       <ProjectReference Include="..\MenuSystem\MenuSystem.csproj" />
     </ItemGroup>
 
