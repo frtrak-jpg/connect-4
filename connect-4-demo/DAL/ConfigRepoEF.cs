@@ -1,6 +1,6 @@
-﻿using BLL;
+﻿using BusinessLogicLayer;
 
-namespace DataAccessLayer;
+namespace DAL;
 
 public class ConfigRepoEF : IRepository<GameConfig>
 {
@@ -23,4 +23,5 @@ public class ConfigRepoEF : IRepository<GameConfig>
     {
         throw new NotImplementedException();
     }
+
 }
