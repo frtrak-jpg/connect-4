@@ -8,7 +8,7 @@ public class Menu
     // 3 diff menu items: exit, back1, return
     
     // enum is a fixed collection list of values and the vals are numbers so internally enum is an integer
-    // if u dont specify the values in enum then enum starts from 0 and etc
+    // if u don't specify the values in enum then enum starts from 0 and etc
     
     public string Title { get; set; } = default!;
     public Dictionary<string, MenuItem> MenuItems { get; set; } = new();
@@ -38,7 +38,7 @@ public class Menu
                 break;
         }
     }
-    // maybe i should make the above menu items once and reference them throughout the code?
+    // maybe I should make the above menu items once and reference them throughout the code?
     
     public void AddMenuItem(string key, string value, Func<string> method)
     {
@@ -143,7 +143,7 @@ public class Menu
 
     
     
-    public string Runn() // this will start my menu up and run it
+    /*public string Runn() // this will start my menu up and run it
     {
         var menuIsRunning = true;
         var userChoice = " ";
@@ -217,7 +217,7 @@ public class Menu
         } while (menuIsRunning);
 
         return userChoice;
-    }
+    }*/
     
     
 }

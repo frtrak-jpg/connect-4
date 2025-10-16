@@ -20,6 +20,11 @@ public class GameBrain
         GameBoard = new ECellState[configuration.BoardWidth, configuration.BoardHeight];
     }
 
+    public void SetGameHeight(int height, string type)
+    {
+           
+    }
+
     private (int x, int y) GetDirection(int directionIndex) =>
         directionIndex switch
         {
@@ -34,7 +39,6 @@ public class GameBrain
     public ECellState GetWinner(int x, int y)
     {
           if (GameBoard[x, y] == ECellState.Empty) return ECellState.Empty;  // sanity check
-
           
           for (int dirIndex = 0; dirIndex < 4; dirIndex++)
           {
@@ -79,8 +83,8 @@ public class GameBrain
 
     public bool BoardCoordinatesAreValid(int x, int y)
     {   
-        if (x < 0 || x > GameConfig.BoardWidth) return false;
-        if (y < 0 || y > GameConfig.BoardHeight) return false;
+        if (x < 0 || x >= GameBoard.GetLength(0)) return false;
+        if (y < 0 || y >= GameBoard.GetLength(1)) return false;
         return true;
     }
 
@@ -99,14 +103,43 @@ public class GameBrain
     }
     
     public bool IsNextPlayerX() => NextMoveByX;
-
-    public void GetNextMove(int x, int y) // ProcessMove
+    
+    public int ProcessMove(int x)
     {
+        var y = FindNotEmptyCell(x);
+        if (y != -1)
+        {
+            GameBoard[x, y] = NextMoveByX ? ECellState.R : ECellState.Y;
+            NextMoveByX = !NextMoveByX;
+        }
+        return y;
+    }
+
+    /*public void GetNextMove(int x, int y)
+    {
+        // if (FindNotEmptyCell(x) != null)
+        // {
+        //     GameBoard[x, y] = NextMoveByX ? ECellState.R : ECellState.Y;
+        //     NextMoveByX = !NextMoveByX;
+        // }
+        
         if (GameBoard[x, y] == ECellState.Empty)
         {
             GameBoard[x, y] = NextMoveByX ? ECellState.R : ECellState.Y;
             NextMoveByX = !NextMoveByX;
         }
+    }*/
+    
+    private int FindNotEmptyCell(int cellIndex)
+    {
+        for (int y = GameBoard.GetLength(1) - 1; y >= 0; y--)
+        {
+            if (GameBoard[cellIndex, y] == ECellState.Empty)
+            {
+                return y;
+            }
+        } 
+        return -1;
     }
 
 }
