@@ -1,6 +1,6 @@
-﻿using BLL;
-using System;
+﻿using System;
 using System.Text;
+using BusinessLogicLayer;
 
 
 namespace ConsoleUI;
@@ -25,7 +25,11 @@ public static class Ui
             
             for (int x = 0; x < gameBoard.GetLength(0); x++)
             {
-                Console.Write("---+");
+                if (x == 0)
+                {
+                    Console.Write("+---+");
+                }
+                else{Console.Write("---+");}
             }
             
             Console.WriteLine();

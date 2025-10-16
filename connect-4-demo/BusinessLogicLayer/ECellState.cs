@@ -1,4 +1,4 @@
-﻿namespace BLL;
+﻿namespace BusinessLogicLayer;
 
 public enum ECellState
 {

@@ -1,5 +1,5 @@
 ﻿using System.Text.RegularExpressions;
-using BLL;
+using BusinessLogicLayer;
 using ConsoleUI;
 
 namespace ConsoleApp;
@@ -7,9 +7,11 @@ namespace ConsoleApp;
 public class GameController
 {
     private GameBrain GameBrain { get; set; }
-    public GameController()
+    // private GameConfig GameConfig { get; set; }
+    public GameController(GameConfig gameConfig)
     {
-        GameBrain = new GameBrain(new GameConfig(), "P1",
+        
+        GameBrain = new GameBrain(gameConfig, "P1",
             "P2");
     }
     public void GameLoop()

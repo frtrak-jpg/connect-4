@@ -1,4 +1,4 @@
-﻿using BLL;
+﻿using BusinessLogicLayer;
 
 namespace ConsoleUI;
 
@@ -6,7 +6,6 @@ public static class ConfigEditor
 {
     public static void PrintCurrentConfiguration(GameConfig gameConfig)
     {
-        
         Console.WriteLine();
         Console.WriteLine("=== Current Configuration ===");
         Console.WriteLine($"Board sizes: {gameConfig.BoardWidth} x {gameConfig.BoardHeight}");

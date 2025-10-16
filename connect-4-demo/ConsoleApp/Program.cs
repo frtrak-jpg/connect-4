@@ -1,46 +1,47 @@
 ﻿// See https://aka.ms/new-console-template for more information
 
 using System.ComponentModel.Design;
-using BLL;
+using BusinessLogicLayer;
 using ConsoleApp;
 using ConsoleUI;
 using MenuSystem;
 
 Console.WriteLine("Hello, GAME");
 
-var gameConfig = new GameConfig();
+var currentConfig = new GameConfig();
 
 var menuLevel1 = new Menu("Connect-4 Main Menu", EMenuLevel.First);
 menuLevel1.AddMenuItem("n", "New game", () =>
 {
-    var controller = new GameController();
+    var controller = new GameController(currentConfig);
     controller.GameLoop();
     return "new";
 });
 
+var menuLevel2 = new Menu("Configurations", EMenuLevel.Second);
 menuLevel1.AddMenuItem("c", "Change game configuration", () =>
 {
-    Console.WriteLine("Change game configuration");
-    ConfigEditor.PrintCurrentConfiguration(gameConfig);
-    return "c";
+    menuLevel2.Run();
+    ConfigEditor.PrintCurrentConfiguration(currentConfig);
+    return "config";
 });
 
-var menuLevel2 = new Menu("Configurations", EMenuLevel.Second);
+
 menuLevel2.AddMenuItem("w", "Adjust board width", () =>
 {
-    ConfigEditor.ChangeWidth(gameConfig);
+    ConfigEditor.ChangeWidth(currentConfig);
     return "w";
 });
 
 menuLevel2.AddMenuItem("l", "Adjust board length", () =>
 {
-    ConfigEditor.ChangeHeight(gameConfig);
+    ConfigEditor.ChangeHeight(currentConfig);
     return "l";
 });
 
 menuLevel2.AddMenuItem("c", "Change win condition", () =>
 {
-    ConfigEditor.ChangeWinningCon(gameConfig);
+    ConfigEditor.ChangeWinningCon(currentConfig);
     return "c";
 });
 

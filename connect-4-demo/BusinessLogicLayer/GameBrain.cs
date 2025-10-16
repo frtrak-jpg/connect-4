@@ -1,4 +1,4 @@
-﻿namespace BLL;
+﻿namespace BusinessLogicLayer;
 
 public class GameBrain
 {
@@ -18,11 +18,6 @@ public class GameBrain
         Player1Name = player1Name;
         Player2Name = player2Name;
         GameBoard = new ECellState[configuration.BoardWidth, configuration.BoardHeight];
-    }
-
-    public void SetGameHeight(int height, string type)
-    {
-           
     }
 
     private (int x, int y) GetDirection(int directionIndex) =>
