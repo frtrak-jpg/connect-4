@@ -22,28 +22,53 @@ var menuLevel2 = new Menu("Configurations", EMenuLevel.Second);
 menuLevel1.AddMenuItem("c", "Change game configuration", () =>
 {
     menuLevel2.Run();
-    ConfigEditor.PrintCurrentConfiguration(currentConfig);
     return "config";
 });
 
+menuLevel2.AddMenuItem("p", "Print current configuration", () =>
+{
+    ConfigEditor.PrintCurrentConfiguration(currentConfig);
+    Ui.Pause();
+    return "p";
+});
 
-menuLevel2.AddMenuItem("w", "Adjust board width", () =>
+menuLevel2.AddMenuItem("bw", "Adjust board width", () =>
 {
     ConfigEditor.ChangeWidth(currentConfig);
     return "w";
 });
 
-menuLevel2.AddMenuItem("l", "Adjust board length", () =>
+menuLevel2.AddMenuItem("bh", "Adjust board height", () =>
 {
     ConfigEditor.ChangeHeight(currentConfig);
     return "l";
 });
 
-menuLevel2.AddMenuItem("c", "Change win condition", () =>
+menuLevel2.AddMenuItem("w", "Change winning condition", () =>
 {
     ConfigEditor.ChangeWinningCon(currentConfig);
-    return "c";
+    return "wincon";
 });
+
+menuLevel2.AddMenuItem("gm", "Change game mode", () =>
+{
+    ConfigEditor.ChangeGameMode(currentConfig);
+    return "gamemode";
+});
+
+// menuLevel2.AddMenuItem("t", "Change game time", () =>
+// {
+//     ConfigEditor.ChangeTime(currentConfig);
+//     return "time";
+// });
+
+menuLevel2.AddMenuItem("g", "Change game name", () =>
+{
+    ConfigEditor.ChangeGameName(currentConfig);
+    return "name";
+});
+
+
 
 /*var menu_level2 = new Menu("Connect-4 Level2 Menu", EMenuLevel.Second);
 menu_level2.AddMenuItem("a", "Level2 - Option A, returns b", () =>

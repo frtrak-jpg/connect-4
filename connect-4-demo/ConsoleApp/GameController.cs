@@ -47,8 +47,10 @@ public class GameController
                 if (y == -1 || y > GameBrain.GetBoard().GetLength(1)) continue;
                 
                 var winner = GameBrain.GetWinner(x - 1, y);
+                
                 if (winner != ECellState.Empty)
                 {
+                    Ui.DrawBoard(GameBrain.GetBoard());
                     Ui.WriteWinner(winner);
                     break;
                 }

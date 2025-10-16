@@ -14,11 +14,8 @@ public static class Ui
     
     public static void DrawBoard(ECellState[,] gameBoard)
     {
-        for (int x = 0; x < gameBoard.GetLength(0); x++)
-        {
-            Console.Write("|" + GetNumberRepresentation(x + 1));
-        }
-        Console.WriteLine(); 
+        
+        BuildNumbers(gameBoard.GetLength(0));
         
         for (int y = 0; y < gameBoard.GetLength(1); y++)
         {
@@ -27,18 +24,20 @@ public static class Ui
             {
                 if (x == 0)
                 {
-                    Console.Write("+---+");
+                    Console.Write("   +---+");
                 }
                 else{Console.Write("---+");}
             }
+            Console.Write("   ");
             
             Console.WriteLine();
-            
+            Console.Write("<- ");
             for (int x = 0; x < gameBoard.GetLength(0); x++)
             {
                 Console.Write("|" + GetCellRepresentation(gameBoard[x, y]));
             }
             Console.Write("|");
+            Console.Write(" ->");
             Console.WriteLine();
         }
     }
@@ -55,14 +54,38 @@ public static class Ui
             _ => " ? "
         };
     
+    private static string BuildSeparator(int width)
+    {
+        string result = "   +";
+        for (int i = 0; i < width; i++)
+        {
+            result += "---+";
+        }
+        return result + "   ";
+    }
+    // private static string BuildCells(int width)
+    // {
+    //     string result = "<- ";
+    //     for (int x = 0; x < width; x++)
+    //     {
+    //         result =
+    //         Console.Write("|" + GetCellRepresentation(gameBoard[x, y]));
+    //     }
+    //     return result + "| ->";
+    // }   
+    private static void BuildNumbers(int width)
+    {
+        string result = "   ";
+        for (int x = 0; x < width; x++)
+        {
+            result += "|" + GetNumberRepresentation(x + 1);
+        }
+        //return result + "|  ";
+        Console.WriteLine(result + "|  "); 
+    }   
+    
     public static void ShowNextPlayer(bool isNextPlayer) 
         => Console.WriteLine("Next Player: " + (isNextPlayer ? $"{Red}Red{Reset}" : $"{Yellow}Yellow{Reset}"));
-
-    public static void WriteError()
-    {
-        Console.WriteLine("Error");
-    }
-
     private static string GetNumberRepresentation(int number)
     {
         return " " + (number < 10 ? "0" + number : number.ToString());
@@ -71,6 +94,12 @@ public static class Ui
     public static void WriteWinner(ECellState value)
     {
         Console.WriteLine("Winner: " + (value == ECellState.RWIN ? "R" : "Y"));
+    }
+    
+    public static void Pause(string message = "\nPress any key to continue...")
+    {
+        Console.WriteLine(message);
+        Console.ReadKey(true);
     }
     
 }

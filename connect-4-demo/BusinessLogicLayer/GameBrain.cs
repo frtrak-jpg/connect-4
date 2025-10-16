@@ -20,6 +20,11 @@ public class GameBrain
         GameBoard = new ECellState[configuration.BoardWidth, configuration.BoardHeight];
     }
 
+    public GameConfig GetConfig()
+    {
+        return GameConfig;
+    }
+
     private (int x, int y) GetDirection(int directionIndex) =>
         directionIndex switch
         {
