@@ -1,6 +1,5 @@
-﻿using BusinessLogicLayer;
-
-namespace DAL;
+﻿
+namespace BusinessLogicLayer;
 
 public class Move(int row, int column, bool nextMove)
 {
@@ -9,5 +8,5 @@ public class Move(int row, int column, bool nextMove)
     public ECellState MoveBy { get; set; } = nextMove ? ECellState.R : ECellState.Y;
     public int Column { get; set; } = column;
     public int Row { get; set; } = row;
-    public DateTime At { get; set; }
+    public DateTime At { get; set; } =  DateTime.Now;
 }

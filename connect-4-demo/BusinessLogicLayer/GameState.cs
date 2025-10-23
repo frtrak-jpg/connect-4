@@ -1,9 +1,8 @@
-﻿using DAL;
-namespace BusinessLogicLayer;
+﻿namespace BusinessLogicLayer;
 
 public class GameState
 {
-    private DateTime CreatedAt { get; set; } // could be grabbed by file creation
+    public DateTime CreatedAt { get; set; } // could be grabbed by file creation
     public GameConfig GameConfig { get; set; } // a one time thing
     public string GameType {get; set;} // a one time thing. Ai vs Ai, etc.
     private EPlayerType Player1Type {get; set;}
@@ -12,7 +11,7 @@ public class GameState
     public string Winner { get; set; }
     
     // how to do history of moves? undo? load game from 20 of 40 moves
-    public List<Move>? Moves { get; set; } = [];
+    public List<Move>? Moves { get; init; } = [];
     
     public GameState(GameConfig gameConfig)
     {

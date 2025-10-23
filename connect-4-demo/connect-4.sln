@@ -17,8 +17,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DAL", "DAL\DAL.csproj", "{5
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConsoleAppDbTest", "ConsoleAppDbTest\ConsoleAppDbTest.csproj", "{8ED24462-E0F2-4D77-979F-9BB639C0B69F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Helpers", "Helpers\Helpers.csproj", "{ECC6FA8F-011E-4D7B-BBBA-B1380FC613B1}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -49,9 +47,5 @@ Global
 		{8ED24462-E0F2-4D77-979F-9BB639C0B69F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8ED24462-E0F2-4D77-979F-9BB639C0B69F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8ED24462-E0F2-4D77-979F-9BB639C0B69F}.Release|Any CPU.Build.0 = Release|Any CPU
-		{ECC6FA8F-011E-4D7B-BBBA-B1380FC613B1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{ECC6FA8F-011E-4D7B-BBBA-B1380FC613B1}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{ECC6FA8F-011E-4D7B-BBBA-B1380FC613B1}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{ECC6FA8F-011E-4D7B-BBBA-B1380FC613B1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Runtime.InteropServices;
+using System.Text.Json;
 using BusinessLogicLayer;
 
 
@@ -27,14 +28,18 @@ public class GameStateRepoJson : IRepo<GameState>
         var jsonStr = JsonSerializer.Serialize(data);
 
         // TODO: sanitize data.Name, its unsafe to use it directly
-        //var fileName = $"{data.Name} - {data.BoardWidth}x{data.BoardHeight} - win: {data.WinCondition}" + ".json";
-        //var fullFileName = FileSystemHelpers.GetConfigDirectory() + Path.DirectorySeparatorChar + fileName;
-        //File.WriteAllText(fullFileName, jsonStr);
-        //return fileName;
-        return "";
+        var fileName = $"{DateTime.Now:yyyyMMdd_hhmmss}.json";
+        var fullFileName = FileSystemHelpers.GetGameDirectory() + Path.DirectorySeparatorChar + fileName;
+        File.WriteAllText(fullFileName, jsonStr);
+        return fileName;
     }
 
     public GameState Load(string id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public GameState Load(string id, [ Optional ]int moveNumber)
     {
         var jsonFileName = FileSystemHelpers.GetGameDirectory() + Path.DirectorySeparatorChar + id + ".json";
         var jsonText = File.ReadAllText(jsonFileName);

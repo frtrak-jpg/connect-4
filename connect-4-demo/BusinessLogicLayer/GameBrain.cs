@@ -1,5 +1,4 @@
-﻿using DAL;
-
+﻿
 namespace BusinessLogicLayer;
 
 public class GameBrain
@@ -8,7 +7,7 @@ public class GameBrain
     private GameConfig GameConfig { get; set; }
     private string Player1Name { get; set; }
     private string Player2Name { get; set; }
-    private bool NextMoveByX { get; set; } = true;
+    private bool NextMoveByRed { get; set; } = true;
     private GameState CurrentState { get; set; }  
     public GameBrain(GameConfig configuration, string player1Name, string player2Name, GameState? currentState = null)
     {
@@ -19,13 +18,20 @@ public class GameBrain
         GameConfig = configuration;  // need to save the config to access the players etc like whos human, whos ai
         Player1Name = player1Name;
         Player2Name = player2Name;
-        GameBoard = new ECellState[configuration.BoardWidth, configuration.BoardHeight];
+        
         if (currentState != null)
         {
             CurrentState = currentState;
+            GameBoard = JsonArrayHelper.ListToGameBoard(currentState.Moves, configuration);
+            NextMoveByRed = (currentState.Moves[^1].MoveBy != ECellState.R);
         }
-        CurrentState = new GameState(configuration);
+        else
+        {
+            GameBoard = new ECellState[configuration.BoardWidth, configuration.BoardHeight];
+            CurrentState = new GameState(configuration);
+        }
     }
+    
 
     private (int x, int y) GetDirection(int directionIndex) =>
         directionIndex switch
@@ -108,17 +114,17 @@ public class GameBrain
         return gameBoardCopy;
     }
     
-    public bool IsNextPlayerX() => NextMoveByX;
+    public bool IsNextPlayerX() => NextMoveByRed;
     
     public int ProcessMove(int x)
     {
         var y = FindNotEmptyCell(x);
         if (y != -1)
         {
-            GameBoard[x, y] = NextMoveByX ? ECellState.R : ECellState.Y;
-            var move = new Move(x, y, NextMoveByX);
+            GameBoard[x, y] = NextMoveByRed ? ECellState.R : ECellState.Y;
+            var move = new Move(x, y, NextMoveByRed);
             CurrentState.Moves?.Add(move);
-            NextMoveByX = !NextMoveByX;
+            NextMoveByRed = !NextMoveByRed;
         }
         return y;
     }

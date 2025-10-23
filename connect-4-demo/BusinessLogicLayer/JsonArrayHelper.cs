@@ -1,6 +1,5 @@
-﻿using BusinessLogicLayer;
-
-namespace DAL;
+﻿
+namespace BusinessLogicLayer;
 
 public static class JsonArrayHelper
 {
@@ -40,6 +39,11 @@ public static class JsonArrayHelper
     public static ECellState[,] ListToGameBoard(List<Move> moves, GameConfig gameConfig)
     {
         ECellState[,] gameBoard = GetEmptyBoard(gameConfig);
+        
+        if (!moves.Any())
+        {
+            return gameBoard;
+        }
         
         foreach (var move in moves)
         {
