@@ -20,8 +20,8 @@ menuLevel1.AddMenuItem("n", "New game", () =>
     return "new";
 });
 
-var menuConfig = new Menu("Connect-4 Configurations", EMenuLevel.First);
-var menuGames =  new Menu("Connect-4 Saved Games", EMenuLevel.First);
+var menuConfig = new Menu("Connect-4 Configurations", EMenuLevel.Second);
+var menuGames =  new Menu("Connect-4 Saved Games", EMenuLevel.Second);
 
 var configRepo = new ConfigRepoJson();
 var gameRepo = new GameStateRepoJson();
