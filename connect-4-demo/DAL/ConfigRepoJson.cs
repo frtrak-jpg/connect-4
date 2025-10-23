@@ -3,21 +3,21 @@ using BusinessLogicLayer;
 
 namespace DAL;
 
-public class ConfigRepoJson : IRepository<GameConfig>
+public class ConfigRepoJson : IRepo<GameConfig>
 {
-    public List<string> List()
+    public List<string> List() 
     {
         var dir = FileSystemHelpers.GetConfigDirectory();
-        var res = new List<string>();
+        var result = new List<string>();
 
         foreach (var fullFileName in Directory.EnumerateFiles(dir))
         {  
             var fileName = Path.GetFileName(fullFileName);
             if (!fileName.EndsWith(".json")) continue;
-            res.Add(Path.GetFileNameWithoutExtension(fileName));
-        }
+            result.Add(Path.GetFileNameWithoutExtension(fileName));
+         }
 
-        return res;
+        return result;
     }
 
     // TODO: what if ve just need to update already existing config (with file name change)

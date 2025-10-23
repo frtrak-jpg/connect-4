@@ -1,4 +1,6 @@
-﻿namespace BusinessLogicLayer;
+﻿using DAL;
+
+namespace BusinessLogicLayer;
 
 public class GameBrain
 {
@@ -7,8 +9,8 @@ public class GameBrain
     private string Player1Name { get; set; }
     private string Player2Name { get; set; }
     private bool NextMoveByX { get; set; } = true;
-    
-    public GameBrain(GameConfig configuration, string player1Name, string player2Name)
+    private GameState CurrentState { get; set; }  
+    public GameBrain(GameConfig configuration, string player1Name, string player2Name, GameState? currentState = null)
     {
         // x will be with, y will be height
         // need to decide where is the gameboards direction on the x y axis
@@ -18,11 +20,11 @@ public class GameBrain
         Player1Name = player1Name;
         Player2Name = player2Name;
         GameBoard = new ECellState[configuration.BoardWidth, configuration.BoardHeight];
-    }
-
-    public GameConfig GetConfig()
-    {
-        return GameConfig;
+        if (currentState != null)
+        {
+            CurrentState = currentState;
+        }
+        CurrentState = new GameState(configuration);
     }
 
     private (int x, int y) GetDirection(int directionIndex) =>
@@ -73,15 +75,19 @@ public class GameBrain
                       nextY += dirY;
                   }
               }
-              if (count == GameConfig.WinCondition) return GameBoard[x, y] == ECellState.R ? 
-                  ECellState.RWIN : ECellState.YWIN;
+              if (count == GameConfig.WinCondition)
+              {
+                  CurrentState.IsFinished = true;
+                  return GameBoard[x, y] == ECellState.R ? 
+                      ECellState.RWIN : ECellState.YWIN;
+              }
           }
-            
-          
+
+          CurrentState.IsFinished = false;
           return ECellState.Empty;
     }
 
-    public bool BoardCoordinatesAreValid(int x, int y)
+    private bool BoardCoordinatesAreValid(int x, int y)
     {   
         if (x < 0 || x >= GameBoard.GetLength(0)) return false;
         if (y < 0 || y >= GameBoard.GetLength(1)) return false;
@@ -110,25 +116,12 @@ public class GameBrain
         if (y != -1)
         {
             GameBoard[x, y] = NextMoveByX ? ECellState.R : ECellState.Y;
+            var move = new Move(x, y, NextMoveByX);
+            CurrentState.Moves?.Add(move);
             NextMoveByX = !NextMoveByX;
         }
         return y;
     }
-
-    /*public void GetNextMove(int x, int y)
-    {
-        // if (FindNotEmptyCell(x) != null)
-        // {
-        //     GameBoard[x, y] = NextMoveByX ? ECellState.R : ECellState.Y;
-        //     NextMoveByX = !NextMoveByX;
-        // }
-        
-        if (GameBoard[x, y] == ECellState.Empty)
-        {
-            GameBoard[x, y] = NextMoveByX ? ECellState.R : ECellState.Y;
-            NextMoveByX = !NextMoveByX;
-        }
-    }*/
     
     private int FindNotEmptyCell(int cellIndex)
     {

@@ -4,6 +4,7 @@ using System.ComponentModel.Design;
 using BusinessLogicLayer;
 using ConsoleApp;
 using ConsoleUI;
+using DAL;
 using MenuSystem;
 
 Console.WriteLine("Hello, GAME");
@@ -17,6 +18,33 @@ menuLevel1.AddMenuItem("n", "New game", () =>
     controller.GameLoop();
     return "new";
 });
+
+var menuConfig = new Menu("Tic-Tac-Toe Configurations", EMenuLevel.Second);
+var configRepo = new ConfigRepoJson();
+menuConfig.AddMenuItem("l", "Load", () =>
+{
+    var count = 0;
+    var data = configRepo.List();
+    foreach (var configName in data)
+    {
+        Console.WriteLine((count + 1) + ": " + configName);
+        count++;
+    }
+    Console.WriteLine("Select configuration to load, 0 to skip:");
+    var userInput = Console.ReadLine();
+    return "load";
+});
+menuConfig.AddMenuItem("e", "Edit", () => { return "edit";});
+menuConfig.AddMenuItem("c", "Create", () =>
+{
+    configRepo.Save(new GameConfig(){Name = "Classical"});
+    return "create";
+});
+menuConfig.AddMenuItem("d", "Delete", () => { return "create";});
+
+
+
+
 
 var menuLevel2 = new Menu("Configurations", EMenuLevel.Second);
 menuLevel1.AddMenuItem("c", "Change game configuration", () =>
@@ -98,6 +126,8 @@ menu_level3.AddMenuItem("4", "LVL3 - Go to LVL4", menu_level4.Run);*/
 
 
 menuLevel1.Run();
+
+
 
 Console.WriteLine("ALL DONE!");
 

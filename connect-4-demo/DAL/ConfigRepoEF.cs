@@ -2,7 +2,7 @@
 
 namespace DAL;
 
-public class ConfigRepoEF : IRepository<GameConfig>
+public class ConfigRepoEF : IRepo<GameConfig>
 {
     public List<string> List()
     {

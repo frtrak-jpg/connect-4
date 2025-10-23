@@ -1,6 +1,6 @@
 ﻿namespace DAL;
 
-public interface IRepository<TData>
+public interface IRepo<TData>
 {
     List<string> List();
 
