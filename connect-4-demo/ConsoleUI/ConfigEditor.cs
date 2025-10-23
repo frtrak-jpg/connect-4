@@ -4,6 +4,37 @@ namespace ConsoleUI;
 
 public static class ConfigEditor
 {
+    public static GameConfig? CreateConfiguration()
+    {
+        Console.WriteLine("Configuration name");
+        var name = Console.ReadLine() ?? "Default";
+    
+        Console.WriteLine("Board width: ");
+        var width = int.Parse(Console.ReadLine() ?? "7");
+    
+        Console.WriteLine("Board height: ");
+        var height = int.Parse(Console.ReadLine() ?? "6");
+    
+        Console.WriteLine("Win condition: ");
+        var win = int.Parse(Console.ReadLine() ?? "4");
+        
+        Console.WriteLine("Do you want to save it? yes/no");
+
+        GameConfig? result = null;
+
+        if (Console.ReadLine()?.ToLower() == "yes")
+        {
+            result = new GameConfig
+            {
+                Name = name,
+                BoardWidth = width,
+                BoardHeight = height,
+                WinCondition = win
+            };
+        }
+        
+        return result;
+    }
     public static void PrintCurrentConfiguration(GameConfig gameConfig)
     {
         Console.WriteLine();

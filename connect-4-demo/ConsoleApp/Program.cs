@@ -25,7 +25,7 @@ var menuGames =  new Menu("Connect-4 Saved Games", EMenuLevel.First);
 
 var configRepo = new ConfigRepoJson();
 var gameRepo = new GameStateRepoJson();
-
+// games
 menuGames.AddMenuItem("l", "Load", () =>
 {
     var count = 0;
@@ -37,21 +37,58 @@ menuGames.AddMenuItem("l", "Load", () =>
     }
     Console.WriteLine("Select the game to load, 0 to skip:");
     var userInput = Console.ReadLine();
+    
+    if (int.TryParse(userInput, out var selectedGame))
+    {
+        if (selectedGame >= 0 && selectedGame < data.Count)
+        {
+            switch (selectedGame)
+            {
+                case 0:
+                    return "load";
+                default:
+                    gameRepo.Load(data[selectedGame - 1]);
+                    break;
+            }
+        }
+    }
     return "load";
 });
 
-// menuGames.AddMenuItem("e", "Edit", () =>
-// {
-//     ConfigEditor.PrintCurrentConfiguration(currentConfig);
-//     return "edit";
-// });
 menuGames.AddMenuItem("s", "Save", () =>
 {
     gameRepo.Save(new GameState(new GameConfig()), null);
     return "save";
 });
 
-menuGames.AddMenuItem("d", "Delete", () => { return "create";});
+menuGames.AddMenuItem("d", "Delete", () =>
+{
+    var games = gameRepo.List();
+    
+    Console.WriteLine("Delete configuration under number or type 0 to skip: ");
+    for (int i = 0; i < games.Count; i++)
+    {
+        Console.WriteLine($"{i + 1}. {games[i]}");
+    }
+    var userInput = Console.ReadLine();
+    
+    if (int.TryParse(userInput, out var selectedGame))
+    {
+        if (selectedGame >= 0 && selectedGame < games.Count)
+        {
+            switch (selectedGame)
+            {
+                case 0:
+                    return "load";
+                default:
+                    gameRepo.Delete(games[selectedGame - 1]);
+                    break;
+            }
+        }
+    }
+    
+    return "delete";;
+});
 
 
 
@@ -78,17 +115,70 @@ menuConfig.AddMenuItem("e", "Edit", () =>
 });
 
 
-menuConfig.AddMenuItem("s", "Save", () =>
+menuConfig.AddMenuItem("c", "Create new configuration", () =>
 {
-    configRepo.Save(new GameConfig(){Name = "Classical"},null);
+    var config = ConfigEditor.CreateConfiguration();
+
+    if (config == null)
+    {
+        Console.WriteLine("Could not create new configuration");
+        return "create";
+    }
+    configRepo.Save(config,null);
+    Console.WriteLine("Saved new configuration!");
     return "create";
+});
+
+menuConfig.AddMenuItem("e", "Edit", () =>
+{
+    var configurations = configRepo.List();
+    if (configurations.Count == 0) { Console.WriteLine("No current configurations."); return ""; }
+
+    for (int i = 0; i < configurations.Count; i++)
+    {
+        Console.WriteLine($"{i + 1}. {configurations[i]}");
+    }
+    
+    Console.WriteLine("Choose configuration number: ");
+    var userInput = Console.ReadLine();
+    
+    if (!int.TryParse(userInput, out int choice) || choice < 1 || choice > configurations.Count) return "";
+    
+    var id = configurations[choice - 1];
+    
+    var cfg = configRepo.Load(id);
+
+    Console.WriteLine($"New name [{cfg.Name}]: ");
+    var newName = Console.ReadLine();
+    if (!string.IsNullOrWhiteSpace(newName)) cfg.Name = newName;
+
+    Console.Write($"New width [{cfg.BoardWidth}]: ");
+    if (int.TryParse(Console.ReadLine(), out int newWidth)) cfg.BoardWidth = newWidth;
+
+    Console.Write($"New height [{cfg.BoardHeight}]: ");
+    if (int.TryParse(Console.ReadLine(), out int newHeight)) cfg.BoardHeight = newHeight;
+
+    Console.Write($"New win condition [{cfg.WinCondition}]: ");
+    if (int.TryParse(Console.ReadLine(), out int newWin)) cfg.WinCondition = newWin;
+
+    configRepo.Save(cfg, id);
+    Console.WriteLine("Configuration updated!");
+    return "edit";
 });
 
 menuConfig.AddMenuItem("d", "Delete", () =>
 {
-    Console.WriteLine("Delete configuration, type id1");
+    var configurations = configRepo.List();
+    for (int i = 0; i < configurations.Count; i++)
+    {
+        Console.WriteLine($"{i + 1}. {configurations[i]}");
+    }
+    Console.WriteLine("Delete configuration under number: ");
     var userInput = Console.ReadLine();
-    configRepo.Delete("1");
+    if (!string.IsNullOrWhiteSpace(userInput))
+    {
+        configRepo.Delete(userInput);
+    }
     return "delete";
 });
 
