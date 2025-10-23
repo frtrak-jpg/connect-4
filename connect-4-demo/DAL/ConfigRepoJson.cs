@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using BusinessLogicLayer;
+using ConsoleUI;
 
 namespace DAL;
 
@@ -16,14 +17,26 @@ public class ConfigRepoJson : IRepo<GameConfig>
             if (!fileName.EndsWith(".json")) continue;
             result.Add(Path.GetFileNameWithoutExtension(fileName));
          }
-
+        
         return result;
     }
 
     // TODO: what if ve just need to update already existing config (with file name change)
-    public string Save(GameConfig data)
+    public string Save(GameConfig data, string? id)
     {
+        
         var jsonStr = JsonSerializer.Serialize(data);
+
+        if (!string.IsNullOrWhiteSpace(id))
+        {
+            // edit
+            ConfigEditor.PrintCurrentConfiguration(data);
+            //ConfigEditor.ChangeParameter(data, userInput);
+        }
+        else
+        {
+            
+        }
 
         // TODO: sanitize data.Name, its unsafe to use it directly
         var fileName = $"{data.Name} - {data.BoardWidth}x{data.BoardHeight} - win: {data.WinCondition}" + ".json";

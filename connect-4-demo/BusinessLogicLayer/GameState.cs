@@ -2,6 +2,7 @@
 
 public class GameState
 {
+    public string GameStateId { get; set; } = "2";
     public DateTime CreatedAt { get; set; } // could be grabbed by file creation
     public GameConfig GameConfig { get; set; } // a one time thing
     public string GameType {get; set;} // a one time thing. Ai vs Ai, etc.
@@ -11,7 +12,7 @@ public class GameState
     public string Winner { get; set; }
     
     // how to do history of moves? undo? load game from 20 of 40 moves
-    public List<Move>? Moves { get; init; } = [];
+    public List<Move>? Moves { get; set; } = [];
     
     public GameState(GameConfig gameConfig)
     {

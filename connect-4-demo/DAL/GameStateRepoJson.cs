@@ -23,15 +23,28 @@ public class GameStateRepoJson : IRepo<GameState>
         return result;
     }
     
-    public string Save(GameState data)
+    public string Save(GameState data, string? id)
     {
-        var jsonStr = JsonSerializer.Serialize(data);
+        
+        string fileNameNoExt;
 
-        // TODO: sanitize data.Name, its unsafe to use it directly
-        var fileName = $"{DateTime.Now:yyyyMMdd_hhmmss}.json";
-        var fullFileName = FileSystemHelpers.GetGameDirectory() + Path.DirectorySeparatorChar + fileName;
+        if (!string.IsNullOrWhiteSpace(id))
+        {
+            
+            fileNameNoExt = id;
+
+            var gameSt = Load(id);
+            // then edit?
+        }
+        else
+        {
+            fileNameNoExt = $"{data.CreatedAt:yyyyMMdd_HHmmss}";
+        }
+
+        var fullFileName = FileSystemHelpers.GetGameDirectory() + Path.DirectorySeparatorChar + fileNameNoExt + ".json";
+        var jsonStr = JsonSerializer.Serialize(data);
         File.WriteAllText(fullFileName, jsonStr);
-        return fileName;
+        return fileNameNoExt;
     }
 
     public GameState Load(string id)
@@ -39,13 +52,21 @@ public class GameStateRepoJson : IRepo<GameState>
         throw new NotImplementedException();
     }
 
-    public GameState Load(string id, [ Optional ]int moveNumber)
+    public GameState Load(string id, int? moveNumber)
     {
         var jsonFileName = FileSystemHelpers.GetGameDirectory() + Path.DirectorySeparatorChar + id + ".json";
         var jsonText = File.ReadAllText(jsonFileName);
         var game = JsonSerializer.Deserialize<GameState>(jsonText);
 
-        return game ?? throw new NullReferenceException("Json deserialization returned null. Data: " + jsonText);
+        if (game == null)
+            throw new NullReferenceException("Json deserialization returned null. Data: " + jsonText);
+        
+        if (moveNumber.HasValue && game.Moves != null)
+        {
+            game.Moves = game.Moves.Take(moveNumber.Value).ToList();
+        }
+        return game;
+        
     }
 
     public void Delete(string id)

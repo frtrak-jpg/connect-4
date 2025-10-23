@@ -9,7 +9,7 @@ public class ConfigRepoEF : IRepo<GameConfig>
         throw new NotImplementedException();
     }
 
-    public string Save(GameConfig data)
+    public string Save(GameConfig data, string? id)
     {
         throw new NotImplementedException();
     }

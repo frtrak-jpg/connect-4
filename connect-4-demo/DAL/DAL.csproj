@@ -8,6 +8,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\BusinessLogicLayer\BusinessLogicLayer.csproj" />
+      <ProjectReference Include="..\ConsoleUI\ConsoleUI.csproj" />
     </ItemGroup>
 
 </Project>

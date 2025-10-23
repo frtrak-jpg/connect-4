@@ -47,7 +47,7 @@ menuGames.AddMenuItem("l", "Load", () =>
 // });
 menuGames.AddMenuItem("s", "Save", () =>
 {
-    gameRepo.Save(new GameState(new GameConfig()));
+    gameRepo.Save(new GameState(new GameConfig()), null);
     return "save";
 });
 
@@ -80,11 +80,17 @@ menuConfig.AddMenuItem("e", "Edit", () =>
 
 menuConfig.AddMenuItem("s", "Save", () =>
 {
-    configRepo.Save(new GameConfig(){Name = "Classical"});
+    configRepo.Save(new GameConfig(){Name = "Classical"},null);
     return "create";
 });
 
-menuConfig.AddMenuItem("d", "Delete", () => { return "create";});
+menuConfig.AddMenuItem("d", "Delete", () =>
+{
+    Console.WriteLine("Delete configuration, type id1");
+    var userInput = Console.ReadLine();
+    configRepo.Delete("1");
+    return "delete";
+});
 
 
 menuLevel1.AddMenuItem("c", "Game Configurations", menuConfig.Run);
