@@ -2,7 +2,7 @@
 
 public interface IRepo<TData>
 {
-    List<string> List();
+    List<(string id, string description)> List();
 
     // crud
     string Save(TData data, string? id);

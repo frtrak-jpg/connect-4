@@ -4,6 +4,11 @@ namespace DAL;
 
 public class ConfigRepoEF : IRepo<GameConfig>
 {
+    private readonly AppDbContext _dbContext;
+    public ConfigRepoEF(AppDbContext dbContext)
+    {
+        _dbContext = dbContext;
+    }
     public List<string> List()
     {
         throw new NotImplementedException();

@@ -1,13 +1,35 @@
 ﻿// See https://aka.ms/new-console-template for more information
 
 using System.ComponentModel.Design;
+using System.Data.Common;
 using BusinessLogicLayer;
 using ConsoleApp;
 using ConsoleUI;
 using DAL;
 using MenuSystem;
+using Microsoft.EntityFrameworkCore;
 
 Console.WriteLine("Hello, GAME");
+
+homeDirectory = homeDirectory + Path.DirectorySeparatorChar;
+
+var connectionString = $"Data source={homeDirectory}app.db";
+
+var contextOptions = new DbContextOptionsBuilder<AppDbContext>()
+    .UseSqlite(connectionString)
+    .EnableDetailedErrors()
+    .EnableSensitiveDataLogging()
+    .Options;
+
+using var dbContext = new AppDbContext(contextOptions);
+
+//dbContext.Database.EnsureDeleted();
+
+dbContext.Database.Migrate();
+
+var configRepoDb = new ConfigRepoEF(dbContext);
+
+/// ==================================================================
 
 var currentConfig = new GameConfig();
 
@@ -138,6 +160,7 @@ menuConfig.AddMenuItem("e", "Edit", () =>
     {
         Console.WriteLine($"{i + 1}. {configurations[i]}");
     }
+    
     
     Console.WriteLine("Choose configuration number: ");
     var userInput = Console.ReadLine();
