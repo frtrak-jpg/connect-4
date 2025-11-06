@@ -11,23 +11,18 @@ using Microsoft.EntityFrameworkCore;
 
 Console.WriteLine("Hello, GAME");
 
-homeDirectory = homeDirectory + Path.DirectorySeparatorChar;
+//var homeDirectory = homeDirectory + Path.DirectorySeparatorChar;
 
-var connectionString = $"Data source={homeDirectory}app.db";
+IRepo<GameConfig> configRepo;
 
-var contextOptions = new DbContextOptionsBuilder<AppDbContext>()
-    .UseSqlite(connectionString)
-    .EnableDetailedErrors()
-    .EnableSensitiveDataLogging()
-    .Options;
 
-using var dbContext = new AppDbContext(contextOptions);
+using var dbContext = GetDbContext();
 
 //dbContext.Database.EnsureDeleted();
 
-dbContext.Database.Migrate();
 
-var configRepoDb = new ConfigRepoEF(dbContext);
+configRepo = new ConfigRepoJson();
+//configRep = new ConfigRepoEF(dbContext);
 
 /// ==================================================================
 
@@ -45,7 +40,7 @@ menuLevel1.AddMenuItem("n", "New game", () =>
 var menuConfig = new Menu("Connect-4 Configurations", EMenuLevel.Second);
 var menuGames =  new Menu("Connect-4 Saved Games", EMenuLevel.Second);
 
-var configRepo = new ConfigRepoJson();
+
 var gameRepo = new GameStateRepoJson();
 // games
 menuGames.AddMenuItem("l", "Load", () =>
@@ -69,7 +64,7 @@ menuGames.AddMenuItem("l", "Load", () =>
                 case 0:
                     return "load";
                 default:
-                    gameRepo.Load(data[selectedGame - 1]);
+                   // gameRepo.Load(data[selectedGame - 1]);
                     break;
             }
         }
@@ -79,7 +74,7 @@ menuGames.AddMenuItem("l", "Load", () =>
 
 menuGames.AddMenuItem("s", "Save", () =>
 {
-    gameRepo.Save(new GameState(new GameConfig()), null);
+    gameRepo.Save(new GameState(new GameConfig()));
     return "save";
 });
 
@@ -103,7 +98,7 @@ menuGames.AddMenuItem("d", "Delete", () =>
                 case 0:
                     return "load";
                 default:
-                    gameRepo.Delete(games[selectedGame - 1]);
+                   // gameRepo.Delete(games[selectedGame - 1]);
                     break;
             }
         }
@@ -146,7 +141,7 @@ menuConfig.AddMenuItem("c", "Create new configuration", () =>
         Console.WriteLine("Could not create new configuration");
         return "create";
     }
-    configRepo.Save(config,null);
+    configRepo.Save(config);
     Console.WriteLine("Saved new configuration!");
     return "create";
 });
@@ -184,7 +179,7 @@ menuConfig.AddMenuItem("e", "Edit", () =>
     Console.Write($"New win condition [{cfg.WinCondition}]: ");
     if (int.TryParse(Console.ReadLine(), out int newWin)) cfg.WinCondition = newWin;
 
-    configRepo.Save(cfg, id);
+    configRepo.Save(cfg);
     Console.WriteLine("Configuration updated!");
     return "edit";
 });
@@ -215,4 +210,30 @@ menuLevel1.Run();
 
 
 Console.WriteLine("ALL DONE!");
+
+
+AppDbContext GetDbContext()
+{
+    // ========================= DB STUFF ========================
+    var homeDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    homeDirectory = homeDirectory + Path.DirectorySeparatorChar;
+
+
+    var connectionString = $"Data Source={homeDirectory}app.db";
+
+    var contextOptions = new DbContextOptionsBuilder<AppDbContext>()
+        .UseSqlite(connectionString)
+        .EnableDetailedErrors()
+        .EnableSensitiveDataLogging()
+
+        .Options;
+
+    var dbContext = new AppDbContext(contextOptions);
+    
+    dbContext.Database.Migrate();
+    
+    return dbContext;
+}
+
+
 

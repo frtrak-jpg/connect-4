@@ -8,22 +8,26 @@ namespace DAL;
 public class GameStateRepoJson : IRepo<GameState>
 {
     
-    public List<string> List() 
+    public List<(string id, string description)> List() 
     {
         var dir = FileSystemHelpers.GetGameDirectory();
-        var result = new List<string>();
+        var result = new List<(string id, string description)>();
 
         foreach (var fullFileName in Directory.EnumerateFiles(dir))
         {  
             var fileName = Path.GetFileName(fullFileName);
             if (!fileName.EndsWith(".json")) continue;
-            result.Add(Path.GetFileNameWithoutExtension(fileName));
+            result.Add(
+                (
+                    Path.GetFileName(fileName),
+                    Path.GetFileNameWithoutExtension(fileName))
+            );
         }
 
         return result;
     }
     
-    public string Save(GameState data, string? id)
+    public string Save(GameState data)
     {
         
         string fileNameNoExt;
@@ -34,7 +38,6 @@ public class GameStateRepoJson : IRepo<GameState>
             fileNameNoExt = id;
 
             var gameSt = Load(id);
-            // then edit?
         }
         else
         {

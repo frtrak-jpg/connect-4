@@ -6,30 +6,29 @@ namespace DAL;
 
 public class ConfigRepoJson : IRepo<GameConfig>
 {
-    public List<string> List() 
+    public List<(string id, string description)> List() 
     {
         var dir = FileSystemHelpers.GetConfigDirectory();
-        var result = new List<string>();
+        var result = new List<(string id, string description)>();
 
         foreach (var fullFileName in Directory.EnumerateFiles(dir))
         {  
             var fileName = Path.GetFileName(fullFileName);
             if (!fileName.EndsWith(".json")) continue;
-            result.Add(Path.GetFileNameWithoutExtension(fileName));
+            result.Add(
+                (
+                    Path.GetFileName(fileName),
+                    Path.GetFileNameWithoutExtension(fileName))
+                );
          }
         
         return result;
     }
 
     // TODO: what if ve just need to update already existing config (with file name change)
-    public string Save(GameConfig data, string? id)
+    public string Save(GameConfig data)
     {
         var fileNameNoExt = id ?? $"{data.Name} - {data.BoardWidth}x{data.BoardHeight} - win: {data.WinCondition}";
-        
-        if (id != null)                                   
-        {
-            // edit
-        }
         
         var jsonStr = JsonSerializer.Serialize(data);
         

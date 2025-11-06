@@ -9,12 +9,23 @@ public class ConfigRepoEF : IRepo<GameConfig>
     {
         _dbContext = dbContext;
     }
-    public List<string> List()
+    public List<(string id, string description)> List()
     {
-        throw new NotImplementedException();
+        var res = new List<(string id, string description)>();
+        foreach (var dbConf in _dbContext.GameConfigs)
+        {
+            res.Add(
+                (
+                    dbConf.Id.ToString(),
+                    dbConf.Name
+                )
+            );
+        }
+
+        return res;
     }
 
-    public string Save(GameConfig data, string? id)
+    public string Save(GameConfig data)
     {
         throw new NotImplementedException();
     }
@@ -28,5 +39,4 @@ public class ConfigRepoEF : IRepo<GameConfig>
     {
         throw new NotImplementedException();
     }
-
 }
