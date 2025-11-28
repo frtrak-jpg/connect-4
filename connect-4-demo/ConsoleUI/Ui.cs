@@ -96,10 +96,4 @@ public static class Ui
         Console.WriteLine("Winner: " + (value == ECellState.RWIN ? "R" : "Y"));
     }
     
-    public static void Pause(string message = "\nPress any key to continue...")
-    {
-        Console.WriteLine(message);
-        Console.ReadKey(true);
-    }
-    
 }

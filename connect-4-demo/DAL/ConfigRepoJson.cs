@@ -21,18 +21,22 @@ public class ConfigRepoJson : IRepo<GameConfig>
                     Path.GetFileNameWithoutExtension(fileName))
                 );
          }
-        
         return result;
     }
 
-    // TODO: what if ve just need to update already existing config (with file name change)
+    public async Task<List<(string id, string description)>> ListAsync()
+    {
+        return List();
+    }
+    
     public string Save(GameConfig data)
     {
-        var fileNameNoExt = id ?? $"{data.Name} - {data.BoardWidth}x{data.BoardHeight} - win: {data.WinCondition}";
+        var fileNameNoExt = $"{data.Name} - {data.BoardWidth}x{data.BoardHeight} - win: {data.WinCondition}";
         
         var jsonStr = JsonSerializer.Serialize(data);
         
         // TODO: sanitize data.Name, its unsafe to use it directly
+        
         var fullFileName = FileSystemHelpers.GetConfigDirectory() + Path.DirectorySeparatorChar + fileNameNoExt + ".json";
         File.WriteAllText(fullFileName, jsonStr);
         return fileNameNoExt;

@@ -1,0 +1,32 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<a asp-page="./NewGame">New Game</a>
+
+<form>
+    <button name="new game">New Game</button>
+    <button name="continue">Continue</button>
+    <button>Join</button>
+    <button name="exit">Exit</button>
+</form>
+
+<table class="table table-striped">
+    <thead>
+    <tr>
+        <th>Id</th>
+        <th>Descr</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var conf in Model.GameConfigList)
+    {
+        <tr>
+            <td>@conf.id</td>
+            <td>@conf.description</td>
+        </tr>
+    }
+    </tbody>
+</table>

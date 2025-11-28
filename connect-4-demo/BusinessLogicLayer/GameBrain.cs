@@ -22,13 +22,13 @@ public class GameBrain
         if (currentState != null)
         {
             CurrentState = currentState;
-            GameBoard = JsonArrayHelper.ListToGameBoard(currentState.Moves, configuration);
-            NextMoveByRed = (currentState.Moves[^1].MoveBy != ECellState.R);
+            GameBoard = JsonArrayHelper.ToGameboard(currentState.BoardSnapshots[^1]);
+            //NextMoveByRed = (currentState.Moves[^1].MoveBy != ECellState.R);
         }
         else
         {
             GameBoard = new ECellState[configuration.BoardWidth, configuration.BoardHeight];
-            CurrentState = new GameState(configuration);
+            CurrentState = new GameState(configuration, GameBoard);
         }
     }
     
@@ -46,6 +46,9 @@ public class GameBrain
     private (int x, int y) FlipDirection((int x, int y) direction) => (-direction.x, -direction.y);
     public ECellState GetWinner(int x, int y)
     {
+        var boardWidth = GameBoard.GetLength(0);
+        var boardHeight = GameBoard.GetLength(1);
+        
           if (GameBoard[x, y] == ECellState.Empty) return ECellState.Empty;  // sanity check
           
           for (int dirIndex = 0; dirIndex < 4; dirIndex++)
@@ -64,6 +67,17 @@ public class GameBrain
                   count++;
                   nextX += dirX;
                   nextY += dirY;
+
+                  if (nextX == boardWidth)
+                  {
+                      while (BoardCoordinatesAreValid(nextX, nextY) &&
+                             SameCellState(x, y, nextX, nextY) && count <= GameConfig.WinCondition)
+                      {
+                          count++;
+                          nextX += + dirX - boardWidth;
+                      }
+                  }
+                  
               }
 
               if (count < GameConfig.WinCondition)
@@ -81,6 +95,8 @@ public class GameBrain
                       nextY += dirY;
                   }
               }
+              
+              
               if (count == GameConfig.WinCondition)
               {
                   CurrentState.IsFinished = true;
@@ -123,7 +139,7 @@ public class GameBrain
         {
             GameBoard[x, y] = NextMoveByRed ? ECellState.R : ECellState.Y;
             var move = new Move(x, y, NextMoveByRed);
-            CurrentState.Moves?.Add(move);
+            //CurrentState.Moves?.Add(move);
             NextMoveByRed = !NextMoveByRed;
         }
         return y;

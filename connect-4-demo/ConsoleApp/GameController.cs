@@ -41,16 +41,17 @@ public class GameController
             
             if (int.TryParse(input, out int x))
             {
-                if (x < 1 || x > GameBrain.GetBoard().GetLength(0)) continue;
+                var gameBoard = GameBrain.GetBoard();
+                if (x < 1 || x > gameBoard.GetLength(0)) continue;
                 
                 int y = GameBrain.ProcessMove(x - 1);
-                if (y == -1 || y > GameBrain.GetBoard().GetLength(1)) continue;
+                if (y == -1 || y > gameBoard.GetLength(1)) continue;
                 
                 var winner = GameBrain.GetWinner(x - 1, y);
                 
                 if (winner != ECellState.Empty)
                 {
-                    Ui.DrawBoard(GameBrain.GetBoard());
+                    Ui.DrawBoard(gameBoard);
                     Ui.WriteWinner(winner);
                     break;
                 }

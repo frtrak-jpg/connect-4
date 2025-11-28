@@ -18,8 +18,10 @@ public static class FileSystemHelpers
     public static string GetGameDirectory()
     {
         var homeDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        
         var finalDirectory = homeDirectory + Path.DirectorySeparatorChar + AppName + Path.DirectorySeparatorChar +
-                             "savegames";
+                             "savedGames";
+        
         Directory.CreateDirectory(finalDirectory);
 
         return finalDirectory;

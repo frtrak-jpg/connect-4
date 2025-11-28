@@ -6,6 +6,7 @@ namespace DAL;
 public class AppDbContext : DbContext
 {
     public DbSet<GameConfig> GameConfigs { get; set; }
+    public DbSet<GameState> GameStates { get; set; }
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
         

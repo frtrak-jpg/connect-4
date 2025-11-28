@@ -27,21 +27,39 @@ public class GameStateRepoJson : IRepo<GameState>
         return result;
     }
     
+    public Task<List<(string id, string description)>> ListAsync() 
+    {
+        var dir = FileSystemHelpers.GetGameDirectory();
+        var result = new List<(string id, string description)>();
+
+        foreach (var fullFileName in Directory.EnumerateFiles(dir))
+        {  
+            var fileName = Path.GetFileName(fullFileName);
+            if (!fileName.EndsWith(".json")) continue;
+            result.Add(
+                (
+                    Path.GetFileName(fileName),
+                    Path.GetFileNameWithoutExtension(fileName))
+            );
+        }
+
+        return Task.FromResult(result);
+        //return result;
+    }
+    
     public string Save(GameState data)
     {
-        
-        string fileNameNoExt;
+        // if the save already exists, we grab the file name, and update it
+        // if it doesnt exist, we 
+        string fileNameNoExt = data.CreatedAt.ToString("yyyyMMddHHmmss");
 
-        if (!string.IsNullOrWhiteSpace(id))
+        if (!string.IsNullOrWhiteSpace(fileNameNoExt))
         {
-            
-            fileNameNoExt = id;
-
-            var gameSt = Load(id);
+            var gameState = Load(fileNameNoExt, null);
         }
         else
         {
-            fileNameNoExt = $"{data.CreatedAt:yyyyMMdd_HHmmss}";
+            fileNameNoExt = $"{data.CreatedAt:yyyyMMddHHmmss}";
         }
 
         var fullFileName = FileSystemHelpers.GetGameDirectory() + Path.DirectorySeparatorChar + fileNameNoExt + ".json";
@@ -63,13 +81,15 @@ public class GameStateRepoJson : IRepo<GameState>
 
         if (game == null)
             throw new NullReferenceException("Json deserialization returned null. Data: " + jsonText);
+
+        var boardHistory = game.BoardSnapshots;
         
-        if (moveNumber.HasValue && game.Moves != null)
+        if (!boardHistory.Any() && moveNumber != null)
         {
-            game.Moves = game.Moves.Take(moveNumber.Value).ToList();
+            game.BoardSnapshots = boardHistory.
+                Take(moveNumber.Value + 1).ToList();
         }
         return game;
-        
     }
 
     public void Delete(string id)
