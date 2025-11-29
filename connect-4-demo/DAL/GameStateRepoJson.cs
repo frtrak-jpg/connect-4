@@ -49,22 +49,15 @@ public class GameStateRepoJson : IRepo<GameState>
     
     public string Save(GameState data)
     {
-        // if the save already exists, we grab the file name, and update it
-        // if it doesnt exist, we 
         string fileNameNoExt = data.CreatedAt.ToString("yyyyMMddHHmmss");
-
-        if (!string.IsNullOrWhiteSpace(fileNameNoExt))
-        {
-            var gameState = Load(fileNameNoExt, null);
-        }
-        else
-        {
-            fileNameNoExt = $"{data.CreatedAt:yyyyMMddHHmmss}";
-        }
-
-        var fullFileName = FileSystemHelpers.GetGameDirectory() + Path.DirectorySeparatorChar + fileNameNoExt + ".json";
-        var jsonStr = JsonSerializer.Serialize(data);
+        
+        string dir = FileSystemHelpers.GetGameDirectory();
+        string fullFileName = Path.Combine(dir, fileNameNoExt + ".json");
+        
+        string jsonStr = JsonSerializer.Serialize(data);
+        
         File.WriteAllText(fullFileName, jsonStr);
+
         return fileNameNoExt;
     }
 

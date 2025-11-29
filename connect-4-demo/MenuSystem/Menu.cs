@@ -11,11 +11,11 @@ public class Menu
     // if u don't specify the values in enum then enum starts from 0 and etc
     
     public string Title { get; set; } = default!;
-    private List<MenuItem> _menuItems = new();
+    protected List<MenuItem> _menuItems = new();
     public EMenuLevel Level { get; set; } // we need to know how many items on which level
     // thats why its there ^ 
     
-    private int selectedIndex;
+    protected int selectedIndex;
     public Menu(string title, EMenuLevel level)
     {
         Title = title;
