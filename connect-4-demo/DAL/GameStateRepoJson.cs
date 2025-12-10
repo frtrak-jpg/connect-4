@@ -49,7 +49,7 @@ public class GameStateRepoJson : IRepo<GameState>
     
     public string Save(GameState data)
     {
-        string fileNameNoExt = data.CreatedAt.ToString("yyyyMMddHHmmss");
+        string fileNameNoExt = data.CreatedAt.ToString("yyyy-MM-dd-HH-mm-ss");
         
         string dir = FileSystemHelpers.GetGameDirectory();
         string fullFileName = Path.Combine(dir, fileNameNoExt + ".json");

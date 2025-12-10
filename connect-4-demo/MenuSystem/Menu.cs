@@ -25,16 +25,16 @@ public class Menu
         {
             // levels of menu
             case EMenuLevel.First:
-                _menuItems.Add(new MenuItem() { Value = "Exit" });
+                _menuItems.Add(new MenuItem() { Text = "Exit", Type = MenuItemType.Exit });
                 break;
             case EMenuLevel.Second:
-                _menuItems.Add(new MenuItem() { Value = "Return to Main Menu" });
-                _menuItems.Add(new MenuItem() { Value = "Exit" });
+                _menuItems.Add(new MenuItem() { Text = "Return to Main Menu",  Type = MenuItemType.ReturnToMain });
+                _menuItems.Add(new MenuItem() { Text = "Exit", Type = MenuItemType.Exit});
                 break;
             case EMenuLevel.Deep:
-                _menuItems.Add(new MenuItem() { Value = "Back To Previous Menu" });
-                _menuItems.Add(new MenuItem() { Value = "Return to Main Menu" });
-                _menuItems.Add(new MenuItem() { Value = "Exit" });
+                _menuItems.Add(new MenuItem() { Text = "Back To Previous Menu", Type =  MenuItemType.Back});
+                _menuItems.Add(new MenuItem() { Text = "Return to Main Menu", Type = MenuItemType.ReturnToMain });
+                _menuItems.Add(new MenuItem() { Text = "Exit", Type = MenuItemType.Exit  });
                 break;
         }
 
@@ -46,25 +46,24 @@ public class Menu
     {
         foreach (var item in _menuItems)
         {
-            if (value == item.Value)
+            if (value == item.Text)
             {
                 throw new Exception($"This menu item already exists");
             }
         }
-        _menuItems.Insert(0, new MenuItem() { Value = value, MethodToRun = method });
+        _menuItems.Insert(0, new MenuItem() { Text = value, MethodToRun = method });
 
     }
 
-    public int Run() // this will start my menu up and run it
+    public MenuItemType Run() // gets an action.... maybe close menu?
     {
-
         ConsoleKey pressedKey;
-
-        do
+        
+        while (true)
         {
             Console.Clear();
             DisplayMenu();
-            
+
             ConsoleKeyInfo keyInfo = Console.ReadKey(true);
             pressedKey = keyInfo.Key;
 
@@ -72,43 +71,47 @@ public class Menu
             {
                 selectedIndex--;
                 if (selectedIndex < 0)
-                {
                     selectedIndex = _menuItems.Count - 1;
-                }
             }
             else if (pressedKey == ConsoleKey.DownArrow)
             {
                 selectedIndex++;
                 if (selectedIndex >= _menuItems.Count)
-                {
                     selectedIndex = 0;
+            }
+            else if (pressedKey == ConsoleKey.Enter)
+            {
+                var type = _menuItems[selectedIndex].Type;
+
+                switch (type)
+                {
+                    case MenuItemType.Exit:
+                        return type;
+                    case MenuItemType.ReturnToMain:
+                        if (Level == EMenuLevel.First)
+                        {
+                            Console.WriteLine("The main menu is already here.");
+                            Console.ReadKey(true);
+                            continue;
+                        }
+                        return type;
+                    case MenuItemType.Back:
+                        if (Level == EMenuLevel.First)
+                        {
+                            Console.WriteLine("Cannot go back a level.");
+                            Console.ReadKey(true);
+                            continue;
+                        }
+                        return type;
+
+                    default:
+                        _menuItems[selectedIndex].MethodToRun?.Invoke();
+                        return type;
                 }
             }
-            
-        } while (pressedKey != ConsoleKey.Enter);
-        
-        switch (_menuItems[selectedIndex].Value)
-        {
-            case "Exit":
-                selectedIndex = _menuItems.Count - 1;
-                break;
-            case "Return to Main Menu":
-                if (Level == EMenuLevel.First){Console.WriteLine("The main menu is already here.");}
-                else {selectedIndex = _menuItems.Count - 2;}
-                break;
-            case "Back To Previous Menu":
-                if (Level == EMenuLevel.First) {Console.WriteLine("Cannot go back a level.");}
-                else
-                { 
-                    selectedIndex = _menuItems.Count - 3;
-                }
-                break;
-            default:
-                _menuItems[selectedIndex].MethodToRun.Invoke();
-                break;
         }
-        return selectedIndex;
     }
+
     
      
 
@@ -120,13 +123,13 @@ public class Menu
         //return "FOO";
     // maybe return the function name
 
-    private void DisplayMenu()
+    protected void DisplayMenu()
     {
         Console.WriteLine(Title);
         Console.WriteLine("-------------------------");
         for(int i = 0; i < _menuItems.Count; i++)
         {
-            string currentOption = _menuItems[i].Value;
+            string currentOption = _menuItems[i].Text;
             // if its exit, display
             if (i == selectedIndex)
             {
@@ -144,13 +147,13 @@ public class Menu
         
     }
 
-    private void DrawSelected()
+    protected void DrawSelected()
     {
         Console.ForegroundColor = ConsoleColor.Black;
         Console.BackgroundColor = ConsoleColor.White;
     }
     
-    private void DrawNotSelected()
+    protected void DrawNotSelected()
     {
         Console.ForegroundColor = ConsoleColor.White;
         Console.BackgroundColor = ConsoleColor.Black;

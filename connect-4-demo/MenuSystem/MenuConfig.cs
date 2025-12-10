@@ -2,50 +2,46 @@
 
 public class MenuConfig : Menu
 {
-    private List<MenuItem> menuitems = new List<MenuItem>
-    {
-        new MenuItem()
-        {
-            Value = "Save",
-        },
-        new MenuItem()
-        {
-            Value = "Delete",
-        }, 
-        new MenuItem()
-        {
-            Value = "Change"
-        }
-        
-    };
+    
     public MenuConfig(string title, EMenuLevel level) : base(title, level)
     {
         Title = title;
         Level = level;
+        _menuItems.Add(new MenuItem(){Text = "Create a New Configuration"});
+        _menuItems.Add(new MenuItem(){Text = "Edit a configuration"}); // press Esc to go back
     }
 
-    private void DisplayMenu()
+    private void DisplayListOfConfigs()
+    {
+        Console.WriteLine("-------------------------");
+        Console.WriteLine("List of Configurations:");
+        // fetch from the database, display
+        Console.WriteLine("---------------------------");
+        Console.WriteLine("-------------------------");
+        
+    }
+
+    protected new void DisplayMenu()
     {
         Console.WriteLine(Title);
+        DisplayListOfConfigs();
         Console.WriteLine("-------------------------");
         for (int i = 0; i < _menuItems.Count; i++)
         {
-            string currentOption = _menuItems[i].Value;
+            string currentOption = _menuItems[i].Text;
             if (i == selectedIndex)
             {
-                Console.ForegroundColor = ConsoleColor.Black;
-                Console.BackgroundColor = ConsoleColor.White;
+                DrawSelected();
             }
             else
             {
 
-                Console.ForegroundColor = ConsoleColor.White;
-                Console.BackgroundColor = ConsoleColor.Black;
+                DrawNotSelected();
 
             }
 
             Console.Write($"<< {currentOption} >>");
-        } // probably need to add . value
+        }
 
         Console.ResetColor();
         Console.WriteLine("-------------------------");

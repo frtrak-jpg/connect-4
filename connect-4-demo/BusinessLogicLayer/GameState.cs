@@ -50,6 +50,8 @@ public class GameState : BaseEntity
         return true;
     }
 
-    
-   
+    public override string ToString()
+    {
+        return $"{CreatedAt:yyyy-MM-dd-HH-mm-ss} - {GameConfig}";
+    }
 }
