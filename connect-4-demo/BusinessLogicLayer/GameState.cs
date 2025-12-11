@@ -23,5 +23,35 @@ public class GameState : BaseEntity
         BoardSnapshots.Add(JsonArrayHelper.ToJaggedArray(boardSnapshot));
     }
     
-   
+    public void AddSnapshot(ECellState[,] board)
+    {
+        BoardSnapshots.Add(JsonArrayHelper.ToJaggedArray(board));
+    }
+
+    public ECellState[,] GetLastBoard()
+    {
+        if (BoardSnapshots.Count == 0)
+            throw new InvalidOperationException("No board snapshots available.");
+
+        var last = BoardSnapshots[^1];
+        return JsonArrayHelper.ToGameboard(last);
+    }
+    
+    public bool TryUndo(out ECellState[,] boardAfterUndo)
+    {
+        if (BoardSnapshots.Count <= 1)
+        {
+            boardAfterUndo = GetLastBoard();
+            return false;
+        }
+
+        BoardSnapshots.RemoveAt(BoardSnapshots.Count - 1);
+        boardAfterUndo = GetLastBoard();
+        return true;
+    }
+
+    public override string ToString()
+    {
+        return $"{CreatedAt:yyyy-MM-dd-HH-mm-ss} - {GameConfig}";
+    }
 }

@@ -11,8 +11,11 @@ public static class Ui
     public const string Red    = "\x1b[31m";
     public const string Yellow = "\x1b[33m";
     public const string Reset  = "\x1b[0m";
+
+    static int selectedRow = 5;
     
-    public static void DrawBoard(ECellState[,] gameBoard)
+    public static void DrawBoard(ECellState[,] gameBoard, int? selectedRow,
+    int? selectedCol)
     {
         
         BuildNumbers(gameBoard.GetLength(0));
@@ -34,7 +37,21 @@ public static class Ui
             Console.Write("<- ");
             for (int x = 0; x < gameBoard.GetLength(0); x++)
             {
-                Console.Write("|" + GetCellRepresentation(gameBoard[x, y]));
+
+                Console.Write("|");
+                var cellValue = gameBoard[x, y];
+                if (cellValue == ECellState.R){Console.ForegroundColor = ConsoleColor.Red;}
+                else if (cellValue == ECellState.Y){Console.ForegroundColor = ConsoleColor.Yellow;}
+
+                bool isSelected = x == selectedRow && y == selectedCol;
+                
+                if (isSelected)
+                {
+                    ColorSelectedCell();
+                }
+                
+                Console.Write(GetCellRepresentation(cellValue));
+                Console.ResetColor();
             }
             Console.Write("|");
             Console.Write(" ->");
@@ -47,10 +64,10 @@ public static class Ui
          cellValue switch
         {
             ECellState.Empty => "   ",
-            ECellState.R => $"{Red} o {Reset}",
-            ECellState.RWIN => "RRR",
-            ECellState.Y => $"{Yellow} o {Reset}",
-            ECellState.YWIN => "YYY",
+            ECellState.R => " o ",
+            ECellState.RWIN => " o ",
+            ECellState.Y => " o ",
+            ECellState.YWIN => " o ",
             _ => " ? "
         };
     
@@ -94,6 +111,11 @@ public static class Ui
     public static void WriteWinner(ECellState value)
     {
         Console.WriteLine("Winner: " + (value == ECellState.RWIN ? "R" : "Y"));
+    }
+
+    public static void ColorSelectedCell()
+    {
+        Console.BackgroundColor = ConsoleColor.White;
     }
     
 }

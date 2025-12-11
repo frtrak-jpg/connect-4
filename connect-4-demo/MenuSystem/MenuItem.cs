@@ -2,10 +2,11 @@
 
 public class MenuItem
 {
-    public string Value { get; set; } = default!;
-    public Action MethodToRun { get; set; } = default!;
-    public override string ToString() => $"{Value}";
-
+    public string Text { get; set; } = default!;
+    public MenuItemType Type { get; set; } = default!;
+    public Action? MethodToRun { get; set; } = default!;
+    public override string ToString() => $"{Text}";
     
 }
+
 
