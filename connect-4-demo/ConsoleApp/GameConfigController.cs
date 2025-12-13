@@ -11,8 +11,7 @@ public class GameConfigController
     {
         new ConfigMenuItem(){Name = "Width"},
         new ConfigMenuItem(){Name = "Height"},
-        new ConfigMenuItem(){Name = "Win Condition"},
-        new ConfigMenuItem(){Name = "Create Configuration"}
+        new ConfigMenuItem(){Name = "Win Condition"}
     };
 
     private Dictionary<string, int> dict = new()
@@ -123,6 +122,7 @@ public class GameConfigController
         {
             return;
         }
+        
         switch (configItem.Name)
         {
             case "Width":

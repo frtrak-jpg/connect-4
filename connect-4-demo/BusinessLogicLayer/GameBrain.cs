@@ -9,6 +9,7 @@ public class GameBrain
     private string Player2Name { get; set; }
     private bool NextMoveByRed { get; set; } = true;
     private GameState CurrentState { get; set; }  
+    private AiPlayer? AiPlayer { get; set; }
     public GameBrain(GameConfig configuration, string player1Name, string player2Name, GameState? currentState = null)
     {
         // x will be with, y will be height
@@ -30,7 +31,13 @@ public class GameBrain
             GameBoard = new ECellState[configuration.BoardWidth, configuration.BoardHeight];
             CurrentState = new GameState(configuration, GameBoard);
         }
+
+        if (configuration.Player1Type == EPlayerType.Ai || configuration.Player2Type == EPlayerType.Ai)
+        {
+            AiPlayer = new MinMaxAiPlayer();
+        }
     }
+  
     
 
     private (int x, int y) GetDirection(int directionIndex) =>
@@ -43,10 +50,17 @@ public class GameBrain
             _ => (0, 0)
         };
     
+    private int WrapX(int x)
+    {
+        int width = GameBoard.GetLength(0);
+        if (x < 0) return x + width;
+        if (x >= width) return x - width;
+        return x;
+    }
+    
     private (int x, int y) FlipDirection((int x, int y) direction) => (-direction.x, -direction.y);
     public ECellState GetWinner(int x, int y)
     {
-        var boardWidth = GameBoard.GetLength(0);
         
           if (GameBoard[x, y] == ECellState.Empty) return ECellState.Empty;  // sanity check
           
@@ -58,34 +72,27 @@ public class GameBrain
               var nextX = x;
               var nextY = y;
               
-              
-              
               while (BoardCoordinatesAreValid(nextX, nextY) &&
                      SameCellState(x, y, nextX, nextY) && count < GameConfig.WinCondition)
               {
                   count++;
-                  nextX += dirX;
+                  nextX = WrapX(nextX + dirX);
                   nextY += dirY;
-
-                  if (nextX < 0)
-                      nextX += boardWidth;
-                  else if (nextX >= boardWidth)
-                      nextX -= boardWidth;
-                  
               }
 
               if (count < GameConfig.WinCondition)
               {
                   (dirX, dirY) = FlipDirection((dirX, dirY));
                   
-                  nextX = x + dirX;
+                  nextX = WrapX(x + dirX);
                   nextY = y + dirY;
+                  
                   while (BoardCoordinatesAreValid(nextX, nextY) &&
                          SameCellState(x, y, nextX, nextY) && count
-                         <= GameConfig.WinCondition)
+                         < GameConfig.WinCondition)
                   {
                       count++;
-                      nextX += dirX;
+                      nextX = WrapX(nextX + dirX);
                       nextY += dirY;
                   }
               }
@@ -93,13 +100,11 @@ public class GameBrain
               
               if (count == GameConfig.WinCondition)
               {
-                  CurrentState.IsFinished = true;
                   return GameBoard[x, y] == ECellState.R ? 
                       ECellState.RWIN : ECellState.YWIN;
               }
           }
-
-          CurrentState.IsFinished = false;
+          
           return ECellState.Empty;
     }
 
@@ -124,24 +129,23 @@ public class GameBrain
         return gameBoardCopy;
     }
     
-    public bool IsNextPlayerX() => NextMoveByRed;
+    public bool IsNextPlayerRed() => NextMoveByRed;
     
     public int ProcessMove(int x)
     {
-        var y = FindNotEmptyCell(x);
+        var y = FindDropRow(GameBoard, x);
         if (y != -1)
         {
             GameBoard[x, y] = NextMoveByRed ? ECellState.R : ECellState.Y;
-            //var move = new Move(x, y, NextMoveByRed);
-            //CurrentState.Moves?.Add(move);
             NextMoveByRed = !NextMoveByRed;
         }
         return y;
     }
     
-    private int FindNotEmptyCell(int cellIndex)
+    private int FindDropRow(ECellState[,] board, int cellIndex)
     {
-        for (int y = GameBoard.GetLength(1) - 1; y >= 0; y--)
+        int height = board.GetLength(1);
+        for (int y = height - 1; y >= 0; y--)
         {
             if (GameBoard[cellIndex, y] == ECellState.Empty)
             {
@@ -151,10 +155,6 @@ public class GameBrain
         return -1;
     }
 
-    private (int x, int y) FindNeighbourCell(int y)
-    {
-        
-        return (-1, -1);
-    }
+
 
 }

@@ -8,10 +8,52 @@ Console.WriteLine("Hello, World!");
 IRepo<GameConfig> configRepo;
 configRepo = new ConfigRepoJson();
 
+GameConfig newGameConfig = new GameConfig();
+GameConfig oldGameConfig = new GameConfig();
+
 var confController = new GameConfigController(configRepo);
 
+Menu baseMenu = new Menu("Connect-4", EMenuLevel.First);
+Menu configMenu = new Menu("Configurations", EMenuLevel.Second);
+Menu editConfigs = new Menu("Edit Configurations", EMenuLevel.Deep);
+Menu createNewConfig = new Menu("Create New Configuration", EMenuLevel.Deep);
+Menu listOfConfigs = new Menu("List of Configurations", EMenuLevel.Deep);
 
-confController.ConfigLoop();
+listOfConfigs.AddMenuItem($"2) {newGameConfig}", () =>
+{
+    return editConfigs.Run();
+});
+
+listOfConfigs.AddMenuItem($"1) {oldGameConfig}", () =>
+{
+    return editConfigs.Run();
+});
+
+configMenu.AddMenuItem("Edit a Configuration", () => { return listOfConfigs.Run(); });
+configMenu.AddMenuItem("Create a New Configuration", () => { return createNewConfig.Run();});
+
+
+baseMenu.AddMenuItem("Configurations", () =>
+{
+    return configMenu.Run();
+});
+
+baseMenu.AddMenuItem("Continue", () => { return null!; });
+
+baseMenu.AddMenuItem("New Game", () =>
+{
+    var controller = new GameController(newGameConfig);
+    controller.GameLoop();
+    return " ";
+});
+
+baseMenu.Run();
+
+
+
+
+
+//confController.ConfigLoop();
 
 /*Console.WriteLine("Hello, GAME");
 
