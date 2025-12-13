@@ -11,19 +11,21 @@ public static class Ui
     public const string Red    = "\x1b[31m";
     public const string Yellow = "\x1b[33m";
     public const string Reset  = "\x1b[0m";
-
-    static int selectedRow = 5;
     
-    public static void DrawBoard(ECellState[,] gameBoard, int? selectedRow,
-    int? selectedCol)
+    public static void DrawBoard(ECellState[,] gameBoard, int? selectedColumn, bool? moveByRed)
     {
-        
-        BuildNumbers(gameBoard.GetLength(0));
+        int width = gameBoard.GetLength(0);
+
+        if (moveByRed.HasValue && selectedColumn.HasValue)
+        {
+            
+            DrawChip(width, moveByRed.Value ? ECellState.R : ECellState.Y, selectedColumn.Value);
+        }
         
         for (int y = 0; y < gameBoard.GetLength(1); y++)
         {
             
-            for (int x = 0; x < gameBoard.GetLength(0); x++)
+            for (int x = 0; x < width; x++)
             {
                 if (x == 0)
                 {
@@ -35,20 +37,15 @@ public static class Ui
             
             Console.WriteLine();
             Console.Write("<- ");
-            for (int x = 0; x < gameBoard.GetLength(0); x++)
+            for (int x = 0; x < width; x++)
             {
 
                 Console.Write("|");
                 var cellValue = gameBoard[x, y];
                 if (cellValue == ECellState.R){Console.ForegroundColor = ConsoleColor.Red;}
                 else if (cellValue == ECellState.Y){Console.ForegroundColor = ConsoleColor.Yellow;}
-
-                bool isSelected = x == selectedRow && y == selectedCol;
                 
-                if (isSelected)
-                {
-                    ColorSelectedCell();
-                }
+                
                 
                 Console.Write(GetCellRepresentation(cellValue));
                 Console.ResetColor();
@@ -64,32 +61,36 @@ public static class Ui
          cellValue switch
         {
             ECellState.Empty => "   ",
-            ECellState.R => " o ",
+            ECellState.R => $"{Red} o {Reset}",
             ECellState.RWIN => " o ",
-            ECellState.Y => " o ",
+            ECellState.Y => $"{Yellow} o {Reset}",
             ECellState.YWIN => " o ",
             _ => " ? "
         };
     
-    private static string BuildSeparator(int width)
+    private static void SetCursor(int height)
     {
-        string result = "   +";
-        for (int i = 0; i < width; i++)
-        {
-            result += "---+";
-        }
-        return result + "   ";
+
+        int consoleWidth = Console.WindowWidth;
+        int consoleHeight = Console.WindowHeight;
+
+        int boardHeight = height + 1;
+        int topPadding = (consoleHeight - boardHeight) / 2;
+        
+        Console.SetCursorPosition(0, topPadding);
+        
+        
     }
-    // private static string BuildCells(int width)
-    // {
-    //     string result = "<- ";
-    //     for (int x = 0; x < width; x++)
-    //     {
-    //         result =
-    //         Console.Write("|" + GetCellRepresentation(gameBoard[x, y]));
-    //     }
-    //     return result + "| ->";
-    // }   
+    
+    private static void WriteCentered(string text, int consoleWidth)
+    {
+        int leftPadding = (consoleWidth - text.Length) / 2;
+        if (leftPadding < 0) leftPadding = 0;
+
+        Console.SetCursorPosition(leftPadding, Console.CursorTop);
+        Console.WriteLine(text);
+    }
+    
     private static void BuildNumbers(int width)
     {
         string result = "   ";
@@ -101,11 +102,26 @@ public static class Ui
         Console.WriteLine(result + "|  "); 
     }   
     
+    private static void DrawChip(int width, ECellState cellValue, int? column)
+    {
+        string result = "   ";
+        for (int x = 0; x < width; x++)
+        {
+            // specific place where to put the chip
+            result += "|";
+            result += (x == column) ? GetCellRepresentation(cellValue)
+                : GetCellRepresentation(ECellState.Empty);
+        }
+        //return result + "|  ";
+        Console.WriteLine(result + "|  "); 
+    }   
+    
     public static void ShowNextPlayer(bool isNextPlayer) 
         => Console.WriteLine("Next Player: " + (isNextPlayer ? $"{Red}Red{Reset}" : $"{Yellow}Yellow{Reset}"));
+
     private static string GetNumberRepresentation(int number)
     {
-        return " " + (number < 10 ? "0" + number : number.ToString());
+        return $" {number} ";
     }
 
     public static void WriteWinner(ECellState value)

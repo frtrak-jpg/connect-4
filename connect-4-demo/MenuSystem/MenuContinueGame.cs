@@ -6,7 +6,7 @@ public class MenuContinueGame : Menu
     {
         Title = title;
         Level = level;
-        _menuItems.Add(new MenuItem(){Text = "Pick a Game to Continue", Type = MenuItemType.Other}); // press Esc to go back
+        MenuItems.Add(new MenuItem(){Text = "Pick a Game to Continue"}); // press Esc to go back
     }
     
     private void DisplayListOfSavedGames()
