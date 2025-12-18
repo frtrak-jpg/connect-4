@@ -24,4 +24,19 @@
       <ProjectReference Include="..\DAL\DAL.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <_ContentIncludedByDefault Remove="Pages\Game\GamePlay.cshtml" />
+      <_ContentIncludedByDefault Remove="Pages\Game\NewGame.cshtml" />
+      <_ContentIncludedByDefault Remove="Pages\Game\SavedGames.cshtml" />
+      <_ContentIncludedByDefault Remove="Game\GamePlay.cshtml" />
+      <_ContentIncludedByDefault Remove="Game\NewGame.cshtml" />
+      <_ContentIncludedByDefault Remove="Game\SavedGames.cshtml" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <AdditionalFiles Include="Pages\Game\GamePlay.cshtml" />
+      <AdditionalFiles Include="Pages\Game\NewGame.cshtml" />
+      <AdditionalFiles Include="Pages\Game\SavedGames.cshtml" />
+    </ItemGroup>
+
 </Project>

@@ -1,0 +1,223 @@
+﻿@page
+@using BusinessLogicLayer
+@model WebApp.Pages.Game.GamePlayModel
+@{
+    ViewData["Title"] = "CONNECT-4";
+    var s = Model.State;
+    var cfg = s?.GameConfig;
+
+    // board snapshot is stored as jagged array [x][y]
+    // We'll render rows top->bottom: y = height-1..0
+    int w = cfg?.BoardWidth ?? 0;
+    int h = cfg?.BoardHeight ?? 0;
+
+    bool hasGame = s != null && cfg != null && Model.GameBrain != null;
+    bool isFinished = hasGame && s!.IsFinished;
+    bool isMyTurn = hasGame && Model.IsMyTurn && !isFinished;
+    bool isWaiting = hasGame && !Model.IsMyTurn && !isFinished;
+}
+
+<link rel="stylesheet" href="~/css/site.css" />
+
+<div class="page">
+    <header class="topbar">
+        <a class="back" href="/">← Back</a>
+        <h1 class="title">CONNECT-4</h1>
+        <div class="topbar-right"></div>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-error">@Model.ErrorMessage</div>
+    }
+
+    @if (!hasGame)
+    {
+        <div class="card">
+            <div class="card-title">Game not loaded</div>
+            <div class="muted">Missing or invalid gameId/join link.</div>
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="players">
+                <div class="player">
+                    <span class="dot red"></span>
+                    <span class="name">@s!.Player1Name</span>
+                </div>
+
+                <div class="vs">vs</div>
+
+                <div class="player">
+                    <span class="dot yellow"></span>
+                    <span class="name">@s!.Player2Name</span>
+                </div>
+            </div>
+
+            <div class="status">
+                @if (isFinished)
+                {
+                    <div class="status-line win">
+                        @(string.IsNullOrWhiteSpace(s!.Winner) ? "GAME OVER" : $"{s!.Winner} WINS!")
+                    </div>
+                }
+                else if (isMyTurn)
+                {
+                    <div class="status-line good">YOUR TURN — Click a column to drop your piece</div>
+                }
+                else
+                {
+                    <div class="status-line wait">WAITING FOR OPPONENT</div>
+                    <div class="muted small">Click Refresh to check for their move.</div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.MoveMessage))
+                {
+                    <div class="muted small">@Model.MoveMessage</div>
+                }
+            </div>
+
+            <!-- COLUMN BUTTONS -->
+            <form method="post" asp-page-handler="Move" class="columns">
+                <input type="hidden" name="GameId" value="@Model.GameId" />
+                <input type="hidden" name="Join" value="@Model.Join" />
+                <input type="hidden" name="P" value="@Model.P" />
+
+                @for (int col = 1; col <= Model.State!.GameConfig.BoardWidth; col++)
+                {
+                    <button type="submit"
+                            class="colbtn"
+                            name="column"
+                            value="@col"
+                            @(Model.State.IsFinished || !Model.IsMyTurn ? "disabled" : null)>
+                        @col
+                    </button>
+                }
+            </form>
+
+            
+            @{
+                var board = Model.Board;
+                int width = board.GetLength(0);
+                int height = board.GetLength(1);
+            }
+
+            <!-- BOARD GRID -->
+            <div class="board-wrap">
+                <div class="board" style="--cols:@w; --rows:@h;">
+                    @for (int y = 0; y < height; y++)
+                    {
+                        <div class="board-row">
+                            @for (int x = 0; x < width; x++)
+                            {
+                                var cell = board[x, y];
+                                <div class="cell @(cell == ECellState.R ? "red" : cell == ECellState.Y ? "yellow" : "empty")"></div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="footer">
+                <div class="turn">Turn: @Model.CurrentTurn</div>
+
+                <div class="actions">
+                    @if (isWaiting)
+                    {
+                        <a class="btn" href="@Url.Page("/Game/GamePlay", new { gameId = Model.GameId, join = Model.Join, p = Model.P })">
+                            🔄 Refresh
+                        </a>
+                    }
+
+                    <button class="btn" type="button" onclick="openSaveModal()">💾 Save Game</button>
+                    <a class="btn ghost" href="/">🏠 Main Menu</a>
+                </div>
+            </div>
+
+
+            @if (!string.IsNullOrWhiteSpace(Model.ShareUrl))
+            {
+                <div class="share">
+                    <div class="share-title">Share this link with Player @(Model.P == 1 ? "2" : "1"):</div>
+                    <div class="share-row">
+                        <input id="shareLink" class="share-input" readonly value="@Model.ShareUrl" />
+                        <button class="btn" type="button" onclick="copyShareLink()">📋 Copy</button>
+                    </div>
+                    <div id="copyMsg" class="muted small" style="display:none;">Copied!</div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- SAVE MODAL -->
+<div id="saveModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+        <div class="modal-title">Save Game</div>
+        <div class="muted small">Type a save name (optional) and click Save.</div>
+
+        <form method="post" class="modal-form">
+            <input type="hidden" name="GameId" value="@Model.GameId" />
+            <input type="hidden" name="Join" value="@Model.Join" />
+            <input type="hidden" name="P" value="@Model.P" />
+
+            <label class="label" for="SaveName">Save Name</label>
+            <input id="SaveName" name="SaveName" class="input" maxlength="64" placeholder="e.g., My epic match" />
+
+            <div class="modal-actions">
+                <button class="btn" type="submit" asp-page-handler="Save">💾 Save</button>
+                <button class="btn ghost" type="button" onclick="closeSaveModal()">Cancel</button>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.SaveMessage))
+            {
+                <div class="muted small" style="margin-top:10px;">@Model.SaveMessage</div>
+            }
+        </form>
+    </div>
+</div>
+
+<script>
+    function openSaveModal() {
+        const m = document.getElementById('saveModal');
+        m.style.display = 'flex';
+        m.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeSaveModal() {
+        const m = document.getElementById('saveModal');
+        m.style.display = 'none';
+        m.setAttribute('aria-hidden', 'true');
+    }
+
+    async function copyShareLink() {
+        const input = document.getElementById('shareLink');
+        try {
+            await navigator.clipboard.writeText(input.value);
+        } catch {
+            input.select();
+            document.execCommand('copy');
+        }
+        const msg = document.getElementById('copyMsg');
+        msg.style.display = 'block';
+        setTimeout(() => msg.style.display = 'none', 1200);
+    }
+
+    // close modal on background click
+    document.getElementById('saveModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'saveModal') closeSaveModal();
+    });
+</script>
+
+@if (hasGame && !isFinished && Model.GameBrain!.IsCurrentPlayerAi() && Model.AiTick < 200)
+{
+    <script>
+        // AI vs AI: продолжаем игру автоматически (видно ходы шагами)
+        setTimeout(() => {
+            const url = new URL(window.location.href);
+            url.searchParams.set("AiTick", "@(Model.AiTick + 1)");
+            window.location.href = url.toString();
+        }, 1200); // задержка "AI думает" (можешь поставить 3000)
+    </script>
+}

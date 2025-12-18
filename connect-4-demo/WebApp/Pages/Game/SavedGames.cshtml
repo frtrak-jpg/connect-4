@@ -1,0 +1,161 @@
+﻿@page
+@model WebApp.Pages.Game.SavedGamesModel
+@using BusinessLogicLayer
+
+@{
+    ViewData["Title"] = "Saved Games";
+
+    string CellClass(ECellState c) => c switch
+    {
+        ECellState.R or ECellState.RWIN => "cell red",
+        ECellState.Y or ECellState.YWIN => "cell yellow",
+        _ => "cell empty"
+    };
+
+    var s = Model.Selected;
+    var board = Model.PreviewBoard;
+
+    var w = board?.GetLength(0) ?? 0;
+    var h = board?.GetLength(1) ?? 0;
+}
+
+<div class="wrap">
+    <div class="topbar">
+        <div class="title">Saved Games</div>
+
+        <form method="get" action="/" class="inline">
+            <button class="btn" type="submit">← Back to Main Menu</button>
+        </form>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Message))
+    {
+        <div class="card msg">@Model.Message</div>
+    }
+
+    <div class="card">
+        <div class="grid">
+
+            <!-- LEFT: DROPDOWN + DETAILS + ACTIONS -->
+            <div class="left">
+
+                <div class="label">
+                    Select a saved game <span class="muted">(newest → oldest)</span>
+                </div>
+
+                <form method="post" asp-page-handler="Select" class="block">
+                    <select name="SelectedId" onchange="this.form.submit()">
+                        @foreach (var g in Model.Games)
+                        {
+                            <option value="@g.Id" selected="@(g.Id == Model.SelectedId)">
+                                @g.Title
+                            </option>
+                        }
+                    </select>
+
+                    <input type="hidden" name="MoveIndex" value="@Model.MoveIndex" />
+                </form>
+
+                <div class="divider"></div>
+
+                <div class="label">Game details</div>
+
+                @if (s == null)
+                {
+                    <div class="muted">No saves yet.</div>
+                }
+                else
+                {
+                    var snapshotCount = s.BoardSnapshots.Count;
+                    var lastIndex = Math.Max(0, snapshotCount - 1);
+
+                    <div class="details">
+                        <div><b>Name:</b> @s.GameName</div>
+                        <div><b>Created:</b> @s.CreatedAt.ToString("yyyy-MM-dd HH:mm")</div>
+                        <div>
+                            <b>Players:</b>
+                            @s.Player1Name (@s.GameConfig.Player1Type)
+                            vs
+                            @s.Player2Name (@s.GameConfig.Player2Type)
+                        </div>
+                        <div>
+                            <b>Board:</b> @s.GameConfig.BoardWidth x @s.GameConfig.BoardHeight
+                            · <b>Win:</b> Connect @s.GameConfig.WinCondition
+                        </div>
+                        <div>
+                            <b>Status:</b>
+                            @(s.IsFinished ? $"Finished — Winner: {s.Winner}" : "In progress")
+                        </div>
+                        <div><b>Moves saved:</b> @snapshotCount</div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="label">Continue from move</div>
+
+                    <form method="post" asp-page-handler="Select" class="block">
+                        <select name="MoveIndex" onchange="this.form.submit()">
+                            @for (int i = 0; i < snapshotCount; i++)
+                            {
+                                var label = i == lastIndex ? $"Move {i} (Latest)" : $"Move {i}";
+                                <option value="@i" selected="@(i == Model.MoveIndex)">@label</option>
+                            }
+                        </select>
+
+                        <input type="hidden" name="SelectedId" value="@Model.SelectedId" />
+                    </form>
+
+                    <div class="actions">
+
+                        <form method="post" asp-page-handler="Continue" class="inline">
+                            <input type="hidden" name="SelectedId" value="@Model.SelectedId" />
+                            <input type="hidden" name="MoveIndex" value="@Model.MoveIndex" />
+                            <button class="btn primary" type="submit">Continue</button>
+                        </form>
+
+                        <form method="post" asp-page-handler="Delete" class="inline"
+                              onsubmit="return confirm('Delete this save?');">
+                            <input type="hidden" name="SelectedId" value="@Model.SelectedId" />
+                            <button class="btn danger" type="submit">Delete Save</button>
+                        </form>
+
+                        <form method="post" asp-page-handler="Rename" class="rename">
+                            <input type="hidden" name="SelectedId" value="@Model.SelectedId" />
+                            <input type="hidden" name="MoveIndex" value="@Model.MoveIndex" />
+                            <input type="text" name="RenameTo" value="" placeholder="(Optional) Rename save" />
+                            <button class="btn" type="submit">Rename</button>
+                        </form>
+
+                    </div>
+                }
+            </div>
+
+            <!-- RIGHT: BOARD PREVIEW -->
+            <div class="right">
+                <div class="label">Board preview</div>
+
+                @if (board == null)
+                {
+                    <div class="muted">Select a game to preview.</div>
+                }
+                else
+                {
+                    <div class="board-wrap">
+                        <div class="board" style="--cols:@w; --rows:@h;">
+                            @for (int y = 0; y < h; y++)
+                            {
+                                <div class="board-row">
+                                    @for (int x = 0; x < w; x++)
+                                    {
+                                        <div class="@CellClass(board[x,y])"></div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>

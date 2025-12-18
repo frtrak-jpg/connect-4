@@ -1,0 +1,166 @@
+﻿@page
+@model WebApp.Pages.Game.NewGameModel
+
+<div class="page">
+    <div class="menu-card">
+        <h1 class="menu-title">NEW GAME</h1>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+        {
+            <div style="color:red; margin-bottom: 12px;">
+                @Model.ErrorMessage
+            </div>
+        }
+
+        <form method="post" class="menu-stack">
+
+            <!-- Board setup source -->
+            <div>
+                <label>Board setup</label><br />
+                <label>
+                    <input type="radio" asp-for="UsePresetConfig" value="true" data-autosubmit />
+                    Use saved configuration
+                </label>
+                <br />
+                <label>
+                    <input type="radio" asp-for="UsePresetConfig" value="false" data-autosubmit />
+                    Manual
+                </label>
+            </div>
+
+            <!-- Preset config select -->
+            <div style="margin-top: 12px;">
+                <label>Configuration</label><br />
+
+                @if (Model.UsePresetConfig)
+                {
+                    <select asp-for="SelectedConfigId"
+                            asp-items="Model.ConfigOptions"
+                            data-autosubmit>
+                    </select>
+
+                    @if (!Model.HasConfigs)
+                    {
+                        <div style="opacity:0.8; margin-top: 6px;">
+                            No saved configurations found. Switch to Manual mode.
+                        </div>
+                    }
+                }
+                else
+                {
+                    <!-- disabled select when in Manual mode -->
+                    <select disabled>
+                        <option>Manual mode</option>
+                    </select>
+                }
+            </div>
+
+            <hr />
+
+            <!-- Manual settings (only enabled in Manual mode) -->
+            <div style="margin-top: 12px;">
+                <label>Columns</label>
+
+                @if (!Model.UsePresetConfig)
+                {
+                    <select asp-for="BoardWidth">
+                        @for (int i = 5; i <= 10; i++)
+                        {
+                            <option value="@i">@i</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <select disabled>
+                        <option>@Model.BoardWidth</option>
+                    </select>
+                }
+
+                <label style="margin-left:10px;">Rows</label>
+
+                @if (!Model.UsePresetConfig)
+                {
+                    <select asp-for="BoardHeight">
+                        @for (int i = 5; i <= 10; i++)
+                        {
+                            <option value="@i">@i</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <select disabled>
+                        <option>@Model.BoardHeight</option>
+                    </select>
+                }
+            </div>
+
+            <div style="margin-top: 8px;">
+                <label>Win Condition</label>
+
+                @if (!Model.UsePresetConfig)
+                {
+                    <select asp-for="WinCondition">
+                        @for (int i = 3; i <= 7; i++)
+                        {
+                            <option value="@i">@i</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <select disabled>
+                        <option>@Model.WinCondition</option>
+                    </select>
+                }
+
+                <span>in a row</span>
+            </div>
+
+            <hr />
+
+            <!-- Mode -->
+            <div style="margin-top: 12px;">
+                <label>Mode</label><br />
+                <label><input type="radio" asp-for="Mode" value="HvH" data-autosubmit /> Human vs Human</label><br />
+                <label><input type="radio" asp-for="Mode" value="HvAI" data-autosubmit /> Human vs AI</label><br />
+                <label><input type="radio" asp-for="Mode" value="AIvAI" data-autosubmit /> AI vs AI</label>
+            </div>
+
+            <hr />
+
+            <!-- Names -->
+            <div style="margin-top: 12px;">
+                <label>Player 1 Name</label>
+                <input asp-for="Player1Name" />
+            </div>
+
+            <div style="margin-top: 12px;">
+                <label>Player 2 Name</label>
+                <input asp-for="Player2Name" />
+            </div>
+
+            <!-- Start -->
+            <button type="submit" asp-page-handler="Start" class="menu-btn" style="margin-top: 16px;">
+                START GAME
+            </button>
+
+            <a class="menu-btn" href="/" style="margin-top: 8px;">
+                BACK TO MAIN MENU
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-autosubmit]').forEach(el => {
+      el.addEventListener('change', () => {
+        if (el.form) el.form.submit();
+      });
+    });
+  });
+</script>
+}

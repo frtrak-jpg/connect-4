@@ -24,12 +24,13 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 // AddScoped - instance is created once for web request
 // AddSingleton -  instance is created once
 // AddTransient - new instance is created every time
-// choose one: either EF based or file system based repo
+// choose one: either EF based or file system based repoGameConfig
 
-//builder.Services.AddScoped<IRepository<GameConfiguration>, ConfigRepositoryEF>();
-builder.Services.AddScoped<IRepo<GameConfig>,ConfigRepoEF>();
-//builder.Services.AddScoped<IRepo<GameState>, GameStateRepoEF>();
-//builder.Services.AddScoped<IRepo<GameConfig>,ConfigRepoJson>();
+
+builder.Services.AddScoped<IRepoGameConfig<GameConfig>,GameConfigRepoEf>();
+//builder.Services.AddScoped<IRepoGameState<GameState>, GameStateRepoJson>();
+//builder.Services.AddScoped<IRepoGameConfig<GameConfig>,GameConfigRepoJson>();
+builder.Services.AddScoped<IRepoGameState<GameState>, GameStateRepoEf>();
 
 // Add services to the container.
 builder.Services.AddRazorPages();

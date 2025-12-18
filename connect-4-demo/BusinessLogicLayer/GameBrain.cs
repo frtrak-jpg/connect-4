@@ -8,9 +8,10 @@ public class GameBrain
     private string Player1Name { get; set; }
     private string Player2Name { get; set; }
     private bool NextMoveByRed { get; set; } = true;
-    private GameState CurrentState { get; set; }  
+    public GameState CurrentState { get; set; }
     private AiPlayer? AiPlayer { get; set; }
-    public GameBrain(GameConfig configuration, string player1Name, string player2Name, GameState? currentState = null)
+    public GameBrain(GameConfig configuration, string player1Name, string player2Name, 
+        GameState? currentState = null)
     {
         // x will be with, y will be height
         // need to decide where is the gameboards direction on the x y axis
@@ -23,13 +24,13 @@ public class GameBrain
         if (currentState != null)
         {
             CurrentState = currentState;
-            GameBoard = JsonArrayHelper.ToGameboard(currentState.BoardSnapshots[^1]);
-            //NextMoveByRed = (currentState.Moves[^1].MoveBy != ECellState.R);
+            GameBoard = JsonArrayHelper.ToGameboard(CurrentState.BoardSnapshots[^1]);
+            NextMoveByRed = currentState.LastMoveBy != ECellState.R;
         }
         else
         {
-            GameBoard = new ECellState[configuration.BoardWidth, configuration.BoardHeight];
-            CurrentState = new GameState(configuration, GameBoard);
+            CurrentState = new GameState(configuration, null, player1Name, player2Name);
+            GameBoard = JsonArrayHelper.GetEmptyBoard(configuration);
         }
 
         if (configuration.Player1Type == EPlayerType.Ai || configuration.Player2Type == EPlayerType.Ai)
@@ -37,8 +38,24 @@ public class GameBrain
             AiPlayer = new MinMaxAiPlayer();
         }
     }
-  
     
+    public bool IsCurrentPlayerAi() => NextMoveByRed ? // red is player1
+        GameConfig.Player1Type == EPlayerType.Ai : GameConfig.Player2Type == EPlayerType.Ai;
+    
+    public int ProcessAiMove()
+    {
+        if (AiPlayer == null)
+            throw new InvalidOperationException("AI not initialized");
+
+        int x = AiPlayer.ChooseMove(
+            GetBoard(),
+            NextMoveByRed,
+            GameConfig
+        );
+
+        return ProcessMove(x);
+    }
+
 
     private (int x, int y) GetDirection(int directionIndex) =>
         directionIndex switch
@@ -119,6 +136,11 @@ public class GameBrain
     {
         return GameBoard[x, y] == GameBoard[nextX, nextY];
     }
+
+    public List<ECellState[][]> GetGameStateBoardList()
+    {
+        return CurrentState.BoardSnapshots;
+    }
     
     public ECellState[,] GetBoard()
     {
@@ -134,11 +156,14 @@ public class GameBrain
     public int ProcessMove(int x)
     {
         var y = FindDropRow(GameBoard, x);
-        if (y != -1)
-        {
-            GameBoard[x, y] = NextMoveByRed ? ECellState.R : ECellState.Y;
-            NextMoveByRed = !NextMoveByRed;
-        }
+        if (y == -1) return y;
+        var placed = NextMoveByRed ? ECellState.R : ECellState.Y;
+        GameBoard[x, y] = placed;
+
+        CurrentState.LastMoveBy = placed;
+        NextMoveByRed = !NextMoveByRed;
+
+        CurrentState.BoardSnapshots.Add(JsonArrayHelper.ToJaggedArray(GameBoard));
         return y;
     }
     
@@ -147,7 +172,7 @@ public class GameBrain
         int height = board.GetLength(1);
         for (int y = height - 1; y >= 0; y--)
         {
-            if (GameBoard[cellIndex, y] == ECellState.Empty)
+            if (board[cellIndex, y] == ECellState.Empty)
             {
                 return y;
             }

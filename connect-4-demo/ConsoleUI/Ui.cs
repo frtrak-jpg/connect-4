@@ -56,6 +56,11 @@ public static class Ui
         }
     }
 
+    public static void DisplayMoveCount(List <ECellState[][]> boardSnapshots)
+    {
+        Console.WriteLine(boardSnapshots.Count);
+    }
+
     private static string GetCellRepresentation(ECellState cellValue) =>
     
          cellValue switch
@@ -67,6 +72,17 @@ public static class Ui
             ECellState.YWIN => " o ",
             _ => " ? "
         };
+
+    public static string GetPlayerStringRepresentation(EPlayerType playerType)
+    => playerType switch
+        {
+            EPlayerType.Ai => "Ai",
+            EPlayerType.Human => "Human",
+            _ => "?"
+    };
+
+    public static string GetVersusString(EPlayerType p1, EPlayerType p2) =>
+        $"{GetPlayerStringRepresentation(p1)} vs {GetPlayerStringRepresentation(p2)}";
     
     private static void SetCursor(int height)
     {
@@ -107,7 +123,6 @@ public static class Ui
         string result = "   ";
         for (int x = 0; x < width; x++)
         {
-            // specific place where to put the chip
             result += "|";
             result += (x == column) ? GetCellRepresentation(cellValue)
                 : GetCellRepresentation(ECellState.Empty);
@@ -126,12 +141,84 @@ public static class Ui
 
     public static void WriteWinner(ECellState value)
     {
-        Console.WriteLine("Winner: " + (value == ECellState.RWIN ? "R" : "Y"));
+        Console.WriteLine("CONGRATULATIONS! WINNER IS: " + (value == ECellState.RWIN ? $"{Red}Red{Reset}" : 
+            $"{Yellow}Yellow{Reset}"));
+    }
+    
+    public static bool MarkWinningLine(ECellState[,] board, int winN = 4)
+{
+    int width  = board.GetLength(0);
+    int height = board.GetLength(1);
+
+    // 4 направления: →, ↓, ↘, ↗
+    (int dx, int dy)[] dirs = { (1, 0), (0, 1), (1, 1), (1, -1) };
+
+    for (int y = 0; y < height; y++)
+    {
+        for (int x = 0; x < width; x++)
+        {
+            var cell = Normalize(board[x, y]);
+            if (cell != ECellState.R && cell != ECellState.Y) continue;
+
+            foreach (var (dx, dy) in dirs)
+            {
+                if (!HasWinFrom(board, x, y, dx, dy, cell, winN)) continue;
+
+                // Найдём "самое раннее" начало линии, чтобы корректно выделить ровно winN подряд
+                int sx = x, sy = y;
+                while (InBounds(sx - dx, sy - dy, width, height) &&
+                       Normalize(board[sx - dx, sy - dy]) == cell)
+                {
+                    sx -= dx;
+                    sy -= dy;
+                }
+
+                // Помечаем ровно winN клеток
+                for (int i = 0; i < winN; i++)
+                {
+                    int px = sx + dx * i;
+                    int py = sy + dy * i;
+
+                    board[px, py] = cell == ECellState.R ? ECellState.RWIN : ECellState.YWIN;
+                }
+
+                return true;
+            }
+        }
     }
 
-    public static void ColorSelectedCell()
+    return false;
+}
+
+private static bool HasWinFrom(ECellState[,] board, int x, int y, int dx, int dy, ECellState who, int winN)
+{
+    int width  = board.GetLength(0);
+    int height = board.GetLength(1);
+
+    for (int i = 0; i < winN; i++)
     {
-        Console.BackgroundColor = ConsoleColor.White;
+        int px = x + dx * i;
+        int py = y + dy * i;
+
+        if (!InBounds(px, py, width, height)) return false;
+        if (Normalize(board[px, py]) != who) return false;
     }
+    return true;
+}
+
+private static bool InBounds(int x, int y, int width, int height)
+    => x >= 0 && x < width && y >= 0 && y < height;
+
+// Чтобы WIN-состояния считались тем же цветом при проверке
+private static ECellState Normalize(ECellState c) => c switch
+{
+    ECellState.RWIN => ECellState.R,
+    ECellState.YWIN => ECellState.Y,
+    _ => c
+};
+
+    
+    //public static string 
+    
     
 }

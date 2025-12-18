@@ -7,17 +7,16 @@ namespace WebApp.Pages;
 
 public class IndexModel : PageModel
 {
-    private readonly IRepo<GameConfig> _gameConfigRepo;
+    private readonly IRepoGameState<GameState> _stateRepo;
 
-    public IndexModel(IRepo<GameConfig> gameConfigRepo)
+    public IndexModel(IRepoGameState<GameState> stateRepo)
     {
-        _gameConfigRepo = gameConfigRepo;
+        _stateRepo = stateRepo;
     }
-    // it would be more useful to fetch game states, we need to fetch saved games
-       
-    public List<(string id, string description)> GameConfigList { get; set; } = default!;
-    public async Task OnGetAsync()
+
+    public void OnGet()
     {
-        GameConfigList = await _gameConfigRepo.ListAsync();
+        
     }
+
 }
