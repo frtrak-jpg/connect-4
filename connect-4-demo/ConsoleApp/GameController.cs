@@ -37,8 +37,7 @@ public class GameController
         int width = board.GetLength(0); // the amount of rows is y
 
         selectedX = width / 2;
-
-
+        
         bool gameOver = false;
         do
         {
