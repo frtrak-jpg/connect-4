@@ -1,26 +1,41 @@
 ﻿namespace BusinessLogicLayer;
 
-public class GameState : BaseEntity
+public class GameState
 {
-    public DateTime CreatedAt { get; set; } // could be grabbed by file creation
-    public GameConfig GameConfig { get; set; } // a one time thing
-    public string GameType { get; set; } = default!;// a one time thing. Ai vs Ai, etc.
-    private EPlayerType Player1Type {get; set;}
-    private EPlayerType Player2Type {get; set;}
-    public ECellState MoveBy { get; set; } = default!;
-    public bool IsFinished { get; set; } // needs to see the winner
+    public string? GameName { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public GameConfig GameConfig { get; set; }
+    public string GameType { get; set; } = "Human vs Human";// a one time thing. Ai vs Ai, etc.
+    public ECellState LastMoveBy { get; set; }
+
+    public string Player1Name { get; set; } = "Player 1";
+    public string Player2Name { get; set; } = "Player 2";
+    public bool IsFinished { get; set; }
     public string? Winner { get; set; }
-    
-    // how to do history of moves? undo? load game from 20 of 40 moves
-    //public List<Move>? Moves { get; set; } = [];
-    
     public List<ECellState[][]> BoardSnapshots { get; set; } = [];
     
-    public GameState(GameConfig gameConfig, ECellState[,] boardSnapshot)
+    //public List<ECellState[,]> BoardSnapshots { get; set; } = [];
+    
+    public GameState(GameConfig gameConfig, ECellState[,]? boardSnapshot = null, string player1Name = "Player 1", string player2Name = "Player 2")
     {
+        if (boardSnapshot == null)
+        {
+            JsonArrayHelper.GetEmptyBoard(gameConfig);
+        }
         GameConfig = gameConfig;
         CreatedAt = DateTime.Now;
-        BoardSnapshots.Add(JsonArrayHelper.ToJaggedArray(boardSnapshot));
+        Player1Name = player1Name;
+        Player2Name = player2Name;
+        if (boardSnapshot != null)
+        {
+            BoardSnapshots.Add(JsonArrayHelper.ToJaggedArray(boardSnapshot));
+        }
+        else
+        {
+            var emptyBoard = JsonArrayHelper.GetEmptyBoard(gameConfig);
+            BoardSnapshots.Add(JsonArrayHelper.ToJaggedArray(emptyBoard));
+        }
+        
     }
     
     public void AddSnapshot(ECellState[,] board)

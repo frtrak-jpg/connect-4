@@ -42,7 +42,6 @@ public static class ConfigEditor
         Console.WriteLine($"Board sizes: {gameConfig.BoardWidth} x {gameConfig.BoardHeight}");
         Console.WriteLine($"Winning condition: Connect {gameConfig.WinCondition} in a row");
         //Console.WriteLine($"Game Time: {gameConfig .GameTime}");
-        Console.WriteLine($"Game Mode: {gameConfig.GameMode}");
         Console.WriteLine($"Name: {gameConfig.Name}");
         Console.WriteLine("============================");
         Console.WriteLine();
@@ -100,8 +99,6 @@ public static class ConfigEditor
                         return;
                     }
 
-                    gameConfig.GameMode = newSetting;
-                    Console.WriteLine($"Game mode set to {newSetting}.");
                     break;
                 }
                 /*case "time":

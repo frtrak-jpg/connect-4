@@ -22,8 +22,10 @@ public static class JsonArrayHelper
 
     public static ECellState[,] ToGameboard(ECellState[][] jaggedArray)
     {
+        if (jaggedArray.Length == 0)
+            return new ECellState[0, 0];
         int rows = jaggedArray.Length;
-        int columns = jaggedArray[rows].Length;
+        int columns = jaggedArray[0].Length;
         ECellState[,] gameBoard = new ECellState[rows, columns];
 
         for (int i = 0; i < rows; i++)
@@ -35,25 +37,9 @@ public static class JsonArrayHelper
         }
         return gameBoard;
     }
+    
 
-    public static ECellState[,] ListToGameBoard(List<Move> moves, GameConfig gameConfig)
-    {
-        ECellState[,] gameBoard = GetEmptyBoard(gameConfig);
-        
-        if (!moves.Any())
-        {
-            return gameBoard;
-        }
-        
-        foreach (var move in moves)
-        {
-            gameBoard[move.Row - 1, move.Column - 1] = move.MoveBy;
-        }
-
-        return gameBoard;
-    }
-
-    private static ECellState[,] GetEmptyBoard(GameConfig gameConfig)
+    public static ECellState[,] GetEmptyBoard(GameConfig gameConfig)
     {
         ECellState[,] gameBoard = new ECellState[gameConfig.BoardWidth, gameConfig.BoardHeight];
         for (int i = 0; i < gameConfig.BoardWidth; i++)
