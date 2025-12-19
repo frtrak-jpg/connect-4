@@ -89,6 +89,7 @@ public class Menu
             if (pressedKey == ConsoleKey.Enter)
             {
                 var item = MenuItems[SelectedIndex];
+                
                 switch (item.Action)
                 {
                     case EMenuAction.Exit:
@@ -113,41 +114,50 @@ public class Menu
                         continue;
                     default:
                         
-                        if (item.MethodToRun == null)
+                        var result = item.MethodToRun?.Invoke();
+                        if (result == null)
                         {
-                            return new MenuResult(EMenuAction.Select, item.Value);
+                            return null;
                         }
-                        
-                        var result = item.MethodToRun.Invoke();
-                        
-                        if (result == null || result.Action == EMenuAction.None)
+
+                        if (result.Action == EMenuAction.None)
                         {
+                             if (!string.IsNullOrWhiteSpace(result.Value))
+                            {
+                                MenuItems[SelectedIndex].Text = result.Value;
+                            }
                             continue;
                         }
 
-                        if (result.Action == EMenuAction.Back)
-                        {
-                            if (Level != EMenuLevel.First)
-                            {
-                                result = new MenuResult(EMenuAction.Back);
-                            }
-                        }
                         
+
+                        if (result.Action == EMenuAction.Select || result.Action == EMenuAction.Delete)
+                        {
+                            menuIsRunning = false;
+                            menuResult = result;
+                        }
+
+                        if (result.Action == EMenuAction.Exit)
+                        {
+                            menuIsRunning = false;
+                            menuResult = new MenuResult(EMenuAction.Exit);
+                        }
+
                         if (result.Action == EMenuAction.MainMenu)
                         {
                             if (Level != EMenuLevel.First)
                             {
-                                result = new MenuResult(EMenuAction.MainMenu);
+                                menuIsRunning = false;
                             }
+                            menuResult = new MenuResult(EMenuAction.MainMenu);
                         }
-                        
-                        if (result.Action == EMenuAction.Exit)
-                        {
-                            result = new MenuResult(EMenuAction.Exit);
-                        }
-                        
 
-                        return result;
+                        if (result.Action == EMenuAction.Back)
+                        {
+                            menuResult = result;
+                        }
+                        break;
+                       
                 }
             }
         }

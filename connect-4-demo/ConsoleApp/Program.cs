@@ -27,7 +27,24 @@ var sp = services.BuildServiceProvider();
 if (!json)
 {
     using var scope = sp.CreateScope();
-    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+    /*try
+    {
+        Console.WriteLine("DB: starting migrate...");
+        using var scope = sp.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Database.Migrate();
+        Console.WriteLine("DB: migrate done.");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine("DB: migrate FAILED:");
+        Console.WriteLine(ex);
+        Console.WriteLine("Press any key...");
+        Console.ReadKey();
+        return;
+    }*/
 }
 
 

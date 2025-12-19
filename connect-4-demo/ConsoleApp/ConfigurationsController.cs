@@ -16,14 +16,25 @@ public class ConfigurationsController
     public MenuResult? Run()
     {
         var list = _repo.ListAsync().Result;
-        var listMenu = MenuBuilder.BuildListMenuStatic(list, "Saved Configurations", EMenuLevel.Second);
+        var menu = new Menu("Saved  Configuration", EMenuLevel.Second);
+        var listMenu = MenuBuilder.BuildListMenuStatic(list, menu, "No saved configuration");
 
         var res = listMenu.Run();
         if (res == null) return new MenuResult(EMenuAction.Back);
-
-        if (res.Action is EMenuAction.Exit or EMenuAction.MainMenu or EMenuAction.Back)
-            return res;
-
-        return new MenuResult(EMenuAction.Back);
+        
+        return res;
     }
+    
+    public Menu BuildConfigDetailsMenu(GameConfig config)
+    {
+        var menu = new Menu("Configuration Details", EMenuLevel.Deep);
+        
+        menu.AddMenuItem($"Win Condition: {config.WinCondition}", () => new MenuResult(EMenuAction.None));
+        menu.AddMenuItem($"Board Height: {config.BoardHeight}", () => new MenuResult(EMenuAction.None));
+        menu.AddMenuItem($"Board Width: {config.BoardWidth}", () => new MenuResult(EMenuAction.None));
+        menu.AddMenuItem($"Configuration Name: {config.Name}", () => new MenuResult(EMenuAction.None));
+        
+        return menu;
+    }
+
 }

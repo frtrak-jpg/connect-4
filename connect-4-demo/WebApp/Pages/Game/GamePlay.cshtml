@@ -6,15 +6,15 @@
     var s = Model.State;
     var cfg = s?.GameConfig;
 
-    // board snapshot is stored as jagged array [x][y]
-    // We'll render rows top->bottom: y = height-1..0
     int w = cfg?.BoardWidth ?? 0;
     int h = cfg?.BoardHeight ?? 0;
 
-    bool hasGame = s != null && cfg != null && Model.GameBrain != null;
-    bool isFinished = hasGame && s!.IsFinished;
+
+    bool hasGame = s != null && cfg != null; // game loaded
+    bool isFinished = hasGame && s!.IsFinished; // has game ended
     bool isMyTurn = hasGame && Model.IsMyTurn && !isFinished;
-    bool isWaiting = hasGame && !Model.IsMyTurn && !isFinished;
+    bool isWaiting = hasGame && !Model.IsMyTurn && !isFinished; // not user turn
+    bool playingWithHuman = cfg?.Player1Type == EPlayerType.Human && cfg.Player2Type == EPlayerType.Human;
 }
 
 <link rel="stylesheet" href="~/css/site.css" />
@@ -77,8 +77,7 @@
                     <div class="muted small">@Model.MoveMessage</div>
                 }
             </div>
-
-            <!-- COLUMN BUTTONS -->
+            
             <form method="post" asp-page-handler="Move" class="columns">
                 <input type="hidden" name="GameId" value="@Model.GameId" />
                 <input type="hidden" name="Join" value="@Model.Join" />
@@ -102,8 +101,7 @@
                 int width = board.GetLength(0);
                 int height = board.GetLength(1);
             }
-
-            <!-- BOARD GRID -->
+            
             <div class="board-wrap">
                 <div class="board" style="--cols:@w; --rows:@h;">
                     @for (int y = 0; y < height; y++)
@@ -123,29 +121,28 @@
                 <div class="turn">Turn: @Model.CurrentTurn</div>
 
                 <div class="actions">
-                    @if (isWaiting)
+                    @if (isWaiting && playingWithHuman)
                     {
-                        <a class="btn" href="@Url.Page("/Game/GamePlay", new { gameId = Model.GameId, join = Model.Join, p = Model.P })">
-                            🔄 Refresh
+                        <a class="btn" href="@Url.Page("/Game/GamePlay", new { gameId = Model.GameId, join = Model.Join, p = Model.P })">Refresh
                         </a>
                     }
 
-                    <button class="btn" type="button" onclick="openSaveModal()">💾 Save Game</button>
-                    <a class="btn ghost" href="/">🏠 Main Menu</a>
+                    <button class="btn" type="button" onclick="openSaveModal()">Save Game</button>
+                    <a class="btn ghost" href="/">Back to Main Menu</a>
                 </div>
             </div>
 
 
-            @if (!string.IsNullOrWhiteSpace(Model.ShareUrl))
+            @if (!string.IsNullOrWhiteSpace(Model.ShareUrl) && playingWithHuman)
             {
-                <div class="share">
-                    <div class="share-title">Share this link with Player @(Model.P == 1 ? "2" : "1"):</div>
-                    <div class="share-row">
-                        <input id="shareLink" class="share-input" readonly value="@Model.ShareUrl" />
-                        <button class="btn" type="button" onclick="copyShareLink()">📋 Copy</button>
+                    <div class="share">
+                        <div class="share-title">Share this link with Player @(Model.P == 1 ? "2" : "1"):</div>
+                        <div class="share-row">
+                            <input id="shareLink" class="share-input" readonly value="@Model.ShareUrl"/>
+                            <button class="btn" type="button" onclick="copyShareLink()">Copy Link</button>
+                        </div>
+                        <div id="copyMsg" class="muted small" style="display:none;">Copied!</div>
                     </div>
-                    <div id="copyMsg" class="muted small" style="display:none;">Copied!</div>
-                </div>
             }
         </div>
     }
@@ -166,7 +163,7 @@
             <input id="SaveName" name="SaveName" class="input" maxlength="64" placeholder="e.g., My epic match" />
 
             <div class="modal-actions">
-                <button class="btn" type="submit" asp-page-handler="Save">💾 Save</button>
+                <button class="btn" type="submit" asp-page-handler="Save">Save</button>
                 <button class="btn ghost" type="button" onclick="closeSaveModal()">Cancel</button>
             </div>
 
@@ -203,8 +200,7 @@
         msg.style.display = 'block';
         setTimeout(() => msg.style.display = 'none', 1200);
     }
-
-    // close modal on background click
+    
     document.getElementById('saveModal')?.addEventListener('click', (e) => {
         if (e.target.id === 'saveModal') closeSaveModal();
     });
@@ -213,11 +209,10 @@
 @if (hasGame && !isFinished && Model.GameBrain!.IsCurrentPlayerAi() && Model.AiTick < 200)
 {
     <script>
-        // AI vs AI: продолжаем игру автоматически (видно ходы шагами)
         setTimeout(() => {
             const url = new URL(window.location.href);
             url.searchParams.set("AiTick", "@(Model.AiTick + 1)");
             window.location.href = url.toString();
-        }, 1200); // задержка "AI думает" (можешь поставить 3000)
+        }, 1200);
     </script>
 }

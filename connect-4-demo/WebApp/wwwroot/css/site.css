@@ -334,3 +334,142 @@ body{
   justify-content:flex-end;
   margin-top: 14px;
 }
+/* ===== Main page center layout ===== */
+
+.hero {
+  min-height: calc(100vh - 80px); /* учитывает footer */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-content {
+  text-align: center;
+}
+
+.hero-title {
+  margin: 0 48px 24px;
+  font-size: 60px;
+  letter-spacing: 0.1em;
+}
+
+.hero-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+
+.hero-btn {
+  width: 400px;
+  height: 100px;
+  text-align: center;
+  font-size: 25px;
+}
+
+.saved-games-details,
+.saved-games-details * {
+  color: var(--text);
+}
+
+/* ===== Saved Games layout ===== */
+
+.saved-games-layout {
+  align-items: flex-start;
+}
+
+/* Left column (details) */
+.saved-games-left {
+  max-width: 420px;
+}
+
+/* Make ALL text inside details white */
+.saved-games-details,
+.saved-games-details * {
+  color: var(--text);
+}
+
+/* Right column (board preview) */
+.saved-games-board {
+  display: flex;
+  align-items: center;
+}
+
+
+/* =========================================================
+   GLOBAL TEXT THEME OVERRIDES (unify all pages like Index)
+   Add this at the very end of site.css
+   ========================================================= */
+
+/* 1) Make ALL regular text inherit the same white theme */
+body,
+p, span, div, li, dt, dd,
+h1, h2, h3, h4, h5, h6,
+label, small, strong, em,
+th, td, caption {
+  color: var(--text) !important;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+/* 2) Stable typography */
+body { font-size: 16px; line-height: 1.45; }
+h1 { font-size: 48px; }
+h2 { font-size: 34px; }
+h3 { font-size: 22px; }
+h4 { font-size: 18px; }
+
+/* 3) Links (Bootstrap makes them blue) */
+a,
+a:visited,
+.nav-link,
+.btn-link {
+  color: var(--text) !important;
+  text-decoration: none;
+}
+a:hover,
+.nav-link:hover,
+.btn-link:hover {
+  color: var(--text) !important;
+  text-decoration: underline;
+}
+
+/* 4) Bootstrap “muted” text should still match your muted */
+.text-muted,
+.form-text,
+.small,
+small {
+  color: var(--muted) !important;
+}
+
+/* 5) Forms: keep readable white text on dark background */
+input,
+select,
+textarea,
+option {
+  color: var(--text) !important;
+  font-family: inherit;
+}
+
+/* Bootstrap controls */
+.form-control,
+.form-select {
+  color: var(--text) !important;
+  background: rgba(0,0,0,0.22) !important;
+  border-color: rgba(255,255,255,0.14) !important;
+}
+
+.form-check-label {
+  color: var(--text) !important;
+}
+
+::placeholder {
+  color: var(--muted) !important;
+  opacity: 1;
+}
+
+/* 6) Tables / hr often look “light theme” by default */
+hr { border-color: rgba(255,255,255,0.12); opacity: 1; }
+table { color: var(--text) !important; }
+
+/* 7) Safety: DO NOT style board/cell backgrounds here (render untouched) */
+

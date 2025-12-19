@@ -14,32 +14,33 @@ public class BoardSizesController
 
     public MenuResult Run()
     {
+        
         var menu = new Menu("Board Sizes", EMenuLevel.Deep);
-        while (true)
+        menu.AddMenuItem($"Board Width: << {_cfg.BoardWidth} >>", () =>
         {
+            var v = AskPositiveInt($"Width: << {_cfg.BoardWidth} >>");
+            if (v != null) _cfg.BoardWidth = v.Value;
 
-            menu.AddMenuItem($"Board Width: << {_cfg.BoardWidth} >>", () =>
-            {
-                var v = AskPositiveInt($"Width: << {_cfg.BoardWidth} >>");
-                if (v != null) _cfg.BoardWidth = v.Value;
-                return new MenuResult(EMenuAction.None);
-            });
+            return new MenuResult(EMenuAction.None, $"Board Width: << {_cfg.BoardWidth} >>");
+        });
 
-            menu.AddMenuItem($"Board Height: << {_cfg.BoardHeight} >>", () =>
-            {
-                var v = AskPositiveInt($"Board Height: << {_cfg.BoardHeight} >>");
-                if (v != null) _cfg.BoardHeight = v.Value;
-                return new MenuResult(EMenuAction.None);
-            });
+        menu.AddMenuItem($"Board Height: << {_cfg.BoardHeight} >>", () =>
+        {
+            var v = AskPositiveInt($"Board Height: << {_cfg.BoardHeight} >>");
+            if (v != null) _cfg.BoardHeight = v.Value;
 
-            menu.AddMenuItem($"Win Condition: << {_cfg.WinCondition} >>", () =>
-            {
-                var v = AskPositiveInt($"Win Condition: << {_cfg.WinCondition} >>");
-                if (v != null) _cfg.WinCondition = v.Value;
-                return new MenuResult(EMenuAction.None);
-            });
-        }
+            return new MenuResult(EMenuAction.None, $"Board Height: << {_cfg.BoardHeight} >>");
+        });
 
+        menu.AddMenuItem($"Win Condition: << {_cfg.WinCondition} >>", () =>
+        {
+            var v = AskPositiveInt($"Win Condition: << {_cfg.WinCondition} >>");
+            if (v != null) _cfg.WinCondition = v.Value;
+
+            return new MenuResult(EMenuAction.None, $"Win Condition: << {_cfg.WinCondition} >>");
+        });
+
+        
         return menu.Run() ?? new MenuResult(EMenuAction.Back);
     }
 

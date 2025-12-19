@@ -27,11 +27,6 @@ public class GameController
 
     public void GameLoop()
     {
-        // Game loop logic here
-        // get the user move
-        // update the gamebrain state
-        // draw out the ui
-        // when game over, stop
         var board = GameBrain.GetBoard();
         var winner = ECellState.Empty;
         int width = board.GetLength(0); // the amount of rows is y
@@ -44,14 +39,17 @@ public class GameController
             Console.Clear();
             bool nextMoveByRed = GameBrain.IsNextPlayerRed();
             Ui.DrawBoard(GameBrain.GetBoard(), selectedX, nextMoveByRed);
-            Ui.ShowNextPlayer(GameBrain.IsNextPlayerRed());
+            Ui.ShowNextPlayer(GameBrain.IsNextPlayerRed()); 
+            Ui.DisplayMoveCount(GameBrain.GetGameStateBoardList());
 
-            Console.Write("Move around with arrow keys. To put a chip down, press ENTER. To save the game, press S. To exit, press ESC");
+            Console.Write("Move around with arrow keys. To put a chip down, press ENTER. To save the game, press S. To exit, press E");
             if (GameBrain.IsCurrentPlayerAi())
             {
-
-                int y = GameBrain.ProcessAiMove();
-                winner = GameBrain.GetWinner(selectedX, y);
+                var (ax, ay) = GameBrain.ProcessAiMove();
+                if (ay == -1) break;
+                selectedX = ax; 
+                winner = GameBrain.GetWinner(selectedX, ay);
+                
                 
                 if (winner != ECellState.Empty)
                 {
@@ -80,19 +78,17 @@ public class GameController
                         if (selectedX >= width) selectedX = 0;
                         break;
                     case ConsoleKey.S:
-                        Console.Clear();
-                        
-                    // save
-                    // 
+                        SaveFlow();
                     break;
-                    case ConsoleKey.Escape:
+                    case ConsoleKey.E:
+                        if (ExitFlow()) gameOver = true;
                         break;
                     case ConsoleKey.Enter:
-                        int y = GameBrain.ProcessMove(selectedX);
+                        var (x, y) = GameBrain.ProcessMove(selectedX);
                         if (y == -1) break;
-                        Ui.DisplayMoveCount(GameBrain.GetGameStateBoardList());
-                        winner = GameBrain.GetWinner(selectedX, y);
-
+                        
+                        winner = GameBrain.GetWinner(x, y);
+                        
                         if (winner != ECellState.Empty)
                         {
                             Console.Clear();
@@ -114,57 +110,87 @@ public class GameController
         while (loop)
         {
             Ui.DrawBoard(gameBoard, null, null);
-            
             Ui.WriteWinner(winner);
             ConsoleKeyInfo keyInfo = Console.ReadKey(true);
             ConsoleKey pressedKey = keyInfo.Key;
             
-            Console.WriteLine("Press ENTER to exit...");
+            Console.WriteLine("Press ENTER to exit. Press S to Save");
             
             if (pressedKey == ConsoleKey.Enter)
             {
                 loop = false;
             }
+
+            if (pressedKey == ConsoleKey.S)
+            {
+                Console.Clear();
+                Console.WriteLine("Name your game. Leave empty for default");
+                var userInput = Console.ReadLine();
+                
+                GameState gameState = GameBrain.CurrentState;
+                gameState.IsFinished = true;
+                if (winner == ECellState.RWIN)
+                {
+                    gameState.Winner = gameState.Player1Name;
+                }
+                else if (winner == ECellState.YWIN)
+                {
+                    gameState.Winner = gameState.Player2Name;
+                }
+                
+                _repoGameStateRepo.SaveAsync(gameState, userInput, null).Wait();
+                Ui.ImitateSavingScreen();
+            }
         }
     }
 
-    private void AddBoardSnapshot()
+    private void SaveFlow()
+{
+    var saveMenu = new Menu("Do you want to Save?", EMenuLevel.Special);
+    saveMenu.AddMenuItem("No", () => new MenuResult(EMenuAction.Back, "No"));
+    saveMenu.AddMenuItem("Yes", () =>
     {
-        GameState.BoardSnapshots.Add(JsonArrayHelper.ToJaggedArray(GameBrain.GetBoard()));
-    }
+        return Ui.NameYourGame();
+    });
 
-    private bool PromptYesNo(string title, string question)
+    var result = saveMenu.Run();
+
+    if (result == null) return;
+    if (string.Equals(result.Value, "No", StringComparison.OrdinalIgnoreCase)) return;
+
+    var gameState = GameBrain.CurrentState;
+    _repoGameStateRepo.SaveAsync(gameState, result.Value, null).Wait();
+
+    Ui.ImitateSavingScreen();
+    
+}
+
+private bool ExitFlow()
+{
+    Console.Clear();
+    var exitMenu = new Menu("Do you want to Exit?", EMenuLevel.Special);
+
+    exitMenu.AddMenuItem("Cancel", () => null);
+
+    exitMenu.AddMenuItem("Exit and Save", () =>
     {
-        Console.Clear();
-        Console.WriteLine(title);
-        Console.WriteLine();
-        Console.WriteLine(question);
-        Console.WriteLine();
-        Console.WriteLine("[Y] Yes [N] No");
+        return Ui.NameYourGame();
+    });
 
-        while (true)
-        {
-            var key = Console.ReadKey(true).Key;
-            if (key == ConsoleKey.Y) return true;
-            if (key == ConsoleKey.N) return false;
-        }
-    }
+    exitMenu.AddMenuItem("Exit", () => new MenuResult(EMenuAction.MainMenu));
 
-    private string SaveFlow()
+    var menuResult = exitMenu.Run();
+    if (menuResult == null) return false;
+    
+    if (menuResult.Value != null && menuResult.Action == EMenuAction.Select)
     {
-        
-        Console.Clear();
-        Console.WriteLine("Name your game (leave empty for default):");
-        var gameName = Console.ReadLine();
+        var gameState = GameBrain.CurrentState;
+        _repoGameStateRepo.SaveAsync(gameState, menuResult.Value, null).Wait();
 
-        AddBoardSnapshot();
-        
-        var saveId = _repoGameStateRepo.SaveAsync(GameState, gameName, null).Result;
-
-        Console.WriteLine();
-        Console.WriteLine("Saved! Press any key to continue...");
-        Console.ReadKey(true);
-        return saveId;
+        Ui.ImitateSavingScreen();
     }
+    
+    return true;
+}
 
 }

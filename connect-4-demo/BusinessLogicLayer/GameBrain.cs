@@ -24,8 +24,10 @@ public class GameBrain
         if (currentState != null)
         {
             CurrentState = currentState;
-            GameBoard = JsonArrayHelper.ToGameboard(CurrentState.BoardSnapshots[^1]);
+            GameBoard = currentState.GetLastBoard();
             NextMoveByRed = currentState.LastMoveBy != ECellState.R;
+            currentState.IsFinished = false;
+            currentState.Winner = null;
         }
         else
         {
@@ -35,14 +37,14 @@ public class GameBrain
 
         if (configuration.Player1Type == EPlayerType.Ai || configuration.Player2Type == EPlayerType.Ai)
         {
-            AiPlayer = new MinMaxAiPlayer();
+           AiPlayer = new MinMaxAiPlayer();
         }
     }
     
     public bool IsCurrentPlayerAi() => NextMoveByRed ? // red is player1
         GameConfig.Player1Type == EPlayerType.Ai : GameConfig.Player2Type == EPlayerType.Ai;
     
-    public int ProcessAiMove()
+    public (int x, int y) ProcessAiMove()
     {
         if (AiPlayer == null)
             throw new InvalidOperationException("AI not initialized");
@@ -74,11 +76,31 @@ public class GameBrain
         if (x >= width) return x - width;
         return x;
     }
+
+    private bool GetFalseIfNoEmptyCells()
+    {
+        bool allNotEmpty = true;
+
+        for (int i = 0; i < GameBoard.GetLength(0); i++)
+        {
+            for (int j = 0; j < GameBoard.GetLength(1); j++)
+            {
+                if (GameBoard[i, j] == ECellState.Empty)
+                {
+                    allNotEmpty = false;
+                    break;
+                }
+            }
+        }
+        return allNotEmpty;
+    }
+
     
     private (int x, int y) FlipDirection((int x, int y) direction) => (-direction.x, -direction.y);
     public ECellState GetWinner(int x, int y)
     {
-        
+        if (GetFalseIfNoEmptyCells()) return ECellState.DRAW;
+
           if (GameBoard[x, y] == ECellState.Empty) return ECellState.Empty;  // sanity check
           
           for (int dirIndex = 0; dirIndex < 4; dirIndex++)
@@ -153,18 +175,17 @@ public class GameBrain
     
     public bool IsNextPlayerRed() => NextMoveByRed;
     
-    public int ProcessMove(int x)
+    public (int x, int y) ProcessMove(int x)
     {
         var y = FindDropRow(GameBoard, x);
-        if (y == -1) return y;
+        if (y == -1) return (x, -1);
         var placed = NextMoveByRed ? ECellState.R : ECellState.Y;
         GameBoard[x, y] = placed;
 
         CurrentState.LastMoveBy = placed;
         NextMoveByRed = !NextMoveByRed;
-
         CurrentState.BoardSnapshots.Add(JsonArrayHelper.ToJaggedArray(GameBoard));
-        return y;
+        return (x, y);
     }
     
     private int FindDropRow(ECellState[,] board, int cellIndex)
@@ -179,6 +200,8 @@ public class GameBrain
         } 
         return -1;
     }
+    
+
 
 
 

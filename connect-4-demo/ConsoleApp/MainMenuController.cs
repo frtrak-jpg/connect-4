@@ -28,7 +28,15 @@ public class MainMenuController
                 var cfgRepo = scope.ServiceProvider.GetRequiredService<IRepoGameConfig<GameConfig>>();
 
                 var cfgController = new ConfigurationsController(cfgRepo);
-                return cfgController.Run();
+                var res = cfgController.Run();
+                if (res == null) return new MenuResult(EMenuAction.None);
+                if (res.Action == EMenuAction.Select && res.Value != null)
+                {
+                    var conf = cfgRepo.LoadAsync(res.Value).Result;
+                    var menu = cfgController.BuildConfigDetailsMenu(conf);
+                    menu.Run();
+                }
+                return new MenuResult(EMenuAction.None);
             });
             
             mainMenu.AddMenuItem("Saved Games", () =>
@@ -39,6 +47,7 @@ public class MainMenuController
 
                 var continueController = new ContinueGameController(stateRepo);
                 var game = continueController.Run();
+                
                 if (game == null) return new MenuResult(EMenuAction.None);
                 
                 var gameController = new GameController(game.GameConfig, stateRepo, cfgRepo, game);

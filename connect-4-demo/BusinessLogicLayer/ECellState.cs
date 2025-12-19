@@ -6,5 +6,6 @@ public enum ECellState
     Y, // Yellow 
     R, // Red
     YWIN,
-    RWIN
+    RWIN,
+    DRAW
 }

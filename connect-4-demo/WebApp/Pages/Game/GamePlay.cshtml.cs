@@ -12,6 +12,7 @@ public class GamePlayModel : PageModel
     private readonly IRepoGameState<GameState> _stateRepo;
     private readonly AppDbContext _db;
     private readonly ILogger<GamePlayModel> _logger;
+    
 
     public GamePlayModel(IRepoGameState<GameState> stateRepo, 
         AppDbContext db, ILogger<GamePlayModel> logger)
@@ -32,46 +33,40 @@ public class GamePlayModel : PageModel
     public string? Join { get; set; }   // multiplayer token
 
     [BindProperty(SupportsGet = true)]
-    public int P { get; set; } = 1;     // seat (1 or 2)
+    public int P { get; set; } = 1;
     
     [BindProperty(SupportsGet = true)]
     public int AiTick { get; set; } = 0; // защита от бесконечных авто-обновлений
-
-    // -------- UI inputs --------
+    
     [BindProperty]
     public string SaveName { get; set; } = "";
-
-    // -------- Page state --------
+    
     public string? ErrorMessage { get; set; }
     public string? MoveMessage { get; set; }
     public string? SaveMessage { get; set; }
     public ECellState[,] Board { get; set; } = default!;
 
 
-    public GameState? State { get; set; }
-    public GameBrain? GameBrain { get; set; }
+    public GameState State { get; set; } = default!;
+    public GameBrain GameBrain { get; set; } = default!;
 
     public bool IsMyTurn { get; set; }
     public int CurrentTurn { get; set; }
-
-    // For multiplayer UI (share link)
+    
     public string? ShareUrl { get; set; }
 
     public async Task OnGet()
     {
-        await ResolveGameIdFromJoinTokenIfNeeded();
         await LoadGame();
 
         if (State == null || GameBrain == null) return;
 
         BuildShareUrl();
 
-        CurrentTurn = State.BoardSnapshots.Count; // или твой move count, если есть отдельно
+        CurrentTurn = State.BoardSnapshots.Count;
         ComputeIsMyTurn();
         if (!GameBrain.IsCurrentPlayerAi()) AiTick = 0;
-
-        // Если сейчас AI должен ходить — делаем один AI ход прямо на GET (как у тебя в примере)
-        // Это удобно и для AIvAI и для HvAI после reload.
+        
         if (!State.IsFinished && GameBrain.IsCurrentPlayerAi())
         {
             await DoAiStepAndPersist();
@@ -80,9 +75,9 @@ public class GamePlayModel : PageModel
         }
     }
 
-    public async Task<IActionResult> OnPostMove(int column) // column 1-based from UI
+    public async Task<IActionResult> OnPostMove(int column)
     {
-        await ResolveGameIdFromJoinTokenIfNeeded();
+        BuildShareUrl();
         await LoadGame();
 
         if (State == null || GameBrain == null) return Page();
@@ -99,6 +94,8 @@ public class GamePlayModel : PageModel
             MoveMessage = "It's not your turn!";
             return Page();
         }
+        
+        
         _logger.LogInformation(
             "POST Move: received column={Column}, P={Player}, width={Width}",
             column, P, State!.GameConfig.BoardWidth);
@@ -111,7 +108,7 @@ public class GamePlayModel : PageModel
             return Page();
         }
         
-        var y = GameBrain.ProcessMove(x);
+        var (returnX, y) = GameBrain.ProcessMove(x);
         if (y == -1)
         {
             MoveMessage = "Column is full!";
@@ -122,8 +119,7 @@ public class GamePlayModel : PageModel
             "Computed move: x={X}, y={Y}, nextPlayerRed={IsRed}",
             x, y, GameBrain!.IsNextPlayerRed());
 
-
-        // победа/ничья
+        
         var win = GameBrain.GetWinner(x, y);
         ApplyWinner(win);
 
@@ -131,9 +127,7 @@ public class GamePlayModel : PageModel
         _logger.LogInformation(
             "Board snapshot count={Count}",
             State.BoardSnapshots.Count);
-
-
-        // AI ответ (для HvAI)
+        
         if (!State.IsFinished && GameBrain.IsCurrentPlayerAi())
         {
             await DoAiStepAndPersist();
@@ -157,7 +151,6 @@ public class GamePlayModel : PageModel
         return Page();
     }
 
-    // ---------- helpers ----------
 
     private async Task ResolveGameIdFromJoinTokenIfNeeded()
     {
@@ -183,6 +176,7 @@ public class GamePlayModel : PageModel
         }
 
         var loaded = await _stateRepo.LoadAsync(GameId, MoveCount);
+        
         if (loaded == null)
         {
             ErrorMessage = "Game not found.";
@@ -192,11 +186,9 @@ public class GamePlayModel : PageModel
         State = loaded;
 
         Board = State.GetLastBoard();
-
-        // IMPORTANT: создаём GameBrain поверх загруженного GameState
+        
         GameBrain = new GameBrain(State.GameConfig, State.Player1Name, State.Player2Name, State);
-
-        // базовая валидация
+        
         if (State.GameConfig.WinCondition > Math.Min(State.GameConfig.BoardWidth, State.GameConfig.BoardHeight))
         {
             ErrorMessage = "Invalid configuration: WinCondition is larger than board size.";
@@ -219,8 +211,6 @@ public class GamePlayModel : PageModel
 
         var currentSeat = GameBrain.IsNextPlayerRed() ? 1 : 2;
 
-        // В multiplayer: оба Human, но “мой ход” только если мой seat совпал
-        // В HvAI: если текущий seat — AI, то IsMyTurn=false
         var isAiTurn = GameBrain.IsCurrentPlayerAi();
         IsMyTurn = (P == currentSeat) && !isAiTurn;
     }
@@ -235,6 +225,7 @@ public class GamePlayModel : PageModel
         var y = GameBrain.ProcessAiMove();
 
         // Чтобы проверить победу, нужен x. Самый надёжный вариант — найти разницу в snapshots:
+        CurrentTurn += 1;
         var (x, yy) = FindLastMove(State);
         var win = (x >= 0 && yy >= 0) ? GameBrain.GetWinner(x, yy) : ECellState.Empty;
 
@@ -258,6 +249,11 @@ public class GamePlayModel : PageModel
             State.IsFinished = true;
             State.Winner = State.Player2Name;
             MoveMessage = $"{State.Player2Name} wins!";
+        }
+        else if (winCell == ECellState.DRAW)
+        {
+            State.IsFinished = true;
+            MoveMessage = "It's a draw.";
         }
     }
 

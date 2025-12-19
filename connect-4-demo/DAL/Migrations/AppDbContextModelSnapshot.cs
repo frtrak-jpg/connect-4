@@ -109,9 +109,15 @@ namespace DAL.Migrations
 
                     b.Property<string>("JoinToken")
                         .IsRequired()
+                        .HasMaxLength(64)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GameStateId");
+
+                    b.HasIndex("JoinToken")
+                        .IsUnique();
 
                     b.ToTable("MultiplayerSessions");
                 });

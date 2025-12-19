@@ -16,6 +16,13 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        
+        modelBuilder.Entity<MultiplayerSession>()
+            .HasIndex(x => x.JoinToken)
+            .IsUnique();
+
+        modelBuilder.Entity<MultiplayerSession>()
+            .HasIndex(x => x.GameStateId);
 
         foreach (var relationship in modelBuilder.Model
                      .GetEntityTypes()

@@ -34,16 +34,15 @@
     }
 
     <div class="card">
-        <div class="grid">
+        <div class="saved-games-layout">
+            
+            <div class="saved-games-left saved-games-details">
 
-            <!-- LEFT: DROPDOWN + DETAILS + ACTIONS -->
-            <div class="left">
-
-                <div class="label">
-                    Select a saved game <span class="muted">(newest → oldest)</span>
+                <div class="card-title">
+                    Select a saved game (newest → oldest)
                 </div>
 
-                <form method="post" asp-page-handler="Select" class="block">
+                <form method="post" asp-page-handler="Select" class="input">
                     <select name="SelectedId" onchange="this.form.submit()">
                         @foreach (var g in Model.Games)
                         {
@@ -57,21 +56,21 @@
                 </form>
 
                 <div class="divider"></div>
-
-                <div class="label">Game details</div>
+                
+                    <div class="card-title">Game details</div>
 
                 @if (s == null)
                 {
-                    <div class="muted">No saves yet.</div>
+                    <div class="saved-games-details">No saves yet.</div>
                 }
                 else
                 {
                     var snapshotCount = s.BoardSnapshots.Count;
                     var lastIndex = Math.Max(0, snapshotCount - 1);
 
-                    <div class="details">
+                    <div class="saved-games-details">
                         <div><b>Name:</b> @s.GameName</div>
-                        <div><b>Created:</b> @s.CreatedAt.ToString("yyyy-MM-dd HH:mm")</div>
+                        <div><b>Created:</b> @s.CreatedAt.ToString("yyyy-dd-MM HH:mm")</div>
                         <div>
                             <b>Players:</b>
                             @s.Player1Name (@s.GameConfig.Player1Type)

@@ -21,49 +21,51 @@ public class NewGameController
 
     public MenuResult? Run()
     {
-        while (true)
+        var menu = new Menu("New Game", EMenuLevel.Second);
+
+        menu.AddMenuItem($"Pick configuration (current: {CurrentConfig.Name})", () =>
+            PickPreExistingGame());
+
+        menu.AddMenuItem("Manual Settings", () =>
         {
-            var newGameMenu = new Menu("New Game", EMenuLevel.Second);
+            var manualMenu = MenuBuilder.ManualSettings(CurrentConfig, _stateRepo,  _cfgRepo);
+            return manualMenu.Run();
+        });
 
-            newGameMenu.AddMenuItem($"Pick a pre-existing settings configuration; Current: {CurrentConfig.Name}", () =>
-            {
-                return PickPreExistingGame();
-            });
-
-            newGameMenu.AddMenuItem("Manual Settings", () =>
-            {
-                var manual = new ManualSettingsController(CurrentConfig);
-                var menuResult = manual.Run();
-
-                if (menuResult != null && menuResult.Action == EMenuAction.Start)
-                {
-                    StartGame();
-                    return new MenuResult(EMenuAction.MainMenu);
-                }
-
-                return menuResult ?? new MenuResult(EMenuAction.None);
-            });
-
-            var result = newGameMenu.Run();
-            if (result == null) continue;
-
-            if (result.Action is EMenuAction.Back or EMenuAction.MainMenu or EMenuAction.Exit)
-                return result;
-        }
+        return menu.Run();
     }
+
 
     private MenuResult PickPreExistingGame()
     {
-        var list = _cfgRepo.ListAsync().Result;
-        var listMenu = MenuBuilder.BuildListMenuStatic(list, "Current Configuration: " + CurrentConfig.Name, EMenuLevel.Deep);
+        while (true)
+        {
+            var list = _cfgRepo.ListAsync().Result;
+            var menu = new Menu($"Current Configuration: {CurrentConfig.Name}", EMenuLevel.Deep);
+            var listMenu = MenuBuilder.BuildListMenuStatic(
+                list, menu, "No configurations found"
+            );
 
-        var pick = listMenu.Run();
-        if (pick == null || pick.Action != EMenuAction.Select || string.IsNullOrWhiteSpace(pick.Value))
-            return new MenuResult(EMenuAction.None);
+            var pick = listMenu.Run();
+            if (pick == null) continue;
 
-        CurrentConfig = _cfgRepo.LoadAsync(pick.Value).Result;
-        
-        return StartFromPickedMenu();
+            // Важно: эти действия должны пробрасываться наверх
+            if (pick.Action is EMenuAction.Back or EMenuAction.MainMenu or EMenuAction.Exit)
+                return pick;
+
+            if (pick.Action != EMenuAction.Select || string.IsNullOrWhiteSpace(pick.Value))
+                continue;
+
+            CurrentConfig = _cfgRepo.LoadAsync(pick.Value).Result;
+
+            var startMenuResult = StartFromPickedMenu();
+
+            // Вот ключ: Back => вернуться к списку конфигов (а не в New Game)
+            if (startMenuResult.Action == EMenuAction.Back)
+                continue;
+
+            return startMenuResult;
+        }
     }
 
     private MenuResult StartFromPickedMenu()
@@ -73,7 +75,7 @@ public class NewGameController
         menu.AddMenuItem("Start Game", () =>
         {
             StartGame();
-            return new MenuResult(EMenuAction.Back);
+            return new MenuResult(EMenuAction.MainMenu);
         });
 
         return menu.Run() ?? new MenuResult(EMenuAction.Back);
@@ -81,6 +83,23 @@ public class NewGameController
 
     private void StartGame()
     {
+        
+        /*if (CurrentConfig.Player1Type == EPlayerType.Human)
+        {
+            Console.WriteLine("Type in P1 name. Press ENTER to get default values");
+            var p1 = Console.ReadLine();
+        }
+
+        if (CurrentConfig.Player2Type == EPlayerType.Human)
+        {
+            Console.WriteLine("Type in P2 name. Press ENTER to get default values");
+            var p2 = Console.ReadLine();
+            if (!string.IsNullOrEmpty(p2))
+            {
+                
+            }
+        }*/
+        
         var gameController = new GameController(CurrentConfig, _stateRepo, _cfgRepo, null);
         gameController.GameLoop();
     }

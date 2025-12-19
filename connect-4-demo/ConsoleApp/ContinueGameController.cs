@@ -15,46 +15,72 @@ public class ContinueGameController
     
     public GameState? Run()
     {
-        var res = BuildContinueMenu().Run();
-        if  (res == null) return null;
+        var result = BuildContinueMenu().Run();
         
-        if (res.Action == EMenuAction.Delete && res.Value != null)
+        if  (result == null) return null;
+        
+        if (result.Action == EMenuAction.Delete && result.Value != null)
         {
-            _repo.DeleteAsync(res.Value).Wait();
+            _repo.DeleteAsync(result.Value).Wait();
             Console.Clear();
             Console.WriteLine("Game Deleted Successfully");
             Thread.Sleep(3000);
             return null;
         }
 
-        if (res.Action != EMenuAction.Select || string.IsNullOrWhiteSpace(res.Value))
+        if (result.Action != EMenuAction.Select || string.IsNullOrWhiteSpace(result.Value))
         {
             return null;
         }
         
-        return ShowGameDetailsAndPickMove(res.Value);
+        return ShowGameDetailsAndPickMove(result.Value);
+    }
+    
+    private GameState? ShowGameDetailsAndPickMove(string gameId)
+    {
+        var fullState = _repo.LoadAsync(gameId, null).Result;
+        int maxMove = Math.Max(0, fullState.BoardSnapshots.Count - 1);
+        var detailsMenu = BuildGameDetailsMenu(fullState, maxMove);
+        
+        var result = detailsMenu.Run();
+
+        if (result == null) return null;
+
+        if (result.Action is EMenuAction.Back or EMenuAction.MainMenu or EMenuAction.Exit)
+        {
+            return null;
+        }
+
+        if (result.Action == EMenuAction.Delete)
+        {
+            _repo.DeleteAsync(gameId).Wait();
+            Console.Clear();
+            Console.WriteLine($"Successfully deleted the game");
+            Console.WriteLine("Loading....");
+            Thread.Sleep(2000);
+            return null;
+        }
+
+        if (result.Action != EMenuAction.Select ||
+            string.IsNullOrWhiteSpace(result.Value))
+        {
+            return null;
+        }
+
+        if (!int.TryParse(result.Value, out var startMove))
+        {
+            startMove = 0;
+        }
+
+        startMove = Math.Clamp(startMove, 0, maxMove);
+        return _repo.LoadAsync(gameId, startMove).Result;
     }
 
     private Menu BuildContinueMenu()
     {
-        var continueMenu = new Menu("Continue Game", EMenuLevel.Second);
-        
-        
         var items = _repo.ListAsync().Result;
-        
-        if (items.Count == 0)
-        {
-            continueMenu.AddMenuItem("No Saved Games", () => 
-                new MenuResult(EMenuAction.None));
-            return continueMenu;
-        }
-        
-        foreach (var (id, desc) in items)
-        {
-            continueMenu.AddMenuItem(desc, () => new MenuResult(EMenuAction.Select, id));
-        }
-        
-        
+        var menu = new Menu("Continue Game", EMenuLevel.Second);
+        Menu continueMenu = MenuBuilder.BuildListMenuStatic(items, menu, "No saved games found");
         return continueMenu;
     }
 
@@ -65,21 +91,20 @@ public class ContinueGameController
         gameDetailsMenu.AddMenuItem("Delete this Game", () => new MenuResult(EMenuAction.Delete));
         gameDetailsMenu.AddMenuItem("Continue from...", () =>
         {
-            return BuildContinueFromMoveMenu(maxMove).Run()!;
+            return BuildContinueFromMoveMenu(maxMove).Run();
         });
         
         var createdAt = state.CreatedAt.ToString("yyyy-dd-MM HH:mm:ss");
         
-        gameDetailsMenu.AddMenuItem($"{state.GameType}", () => new MenuResult(EMenuAction.None));
         gameDetailsMenu.AddMenuItem($"Created At: {createdAt}", () 
+            => new MenuResult(EMenuAction.None));
+        gameDetailsMenu.AddMenuItem($"{state.GameType}", () 
             => new MenuResult(EMenuAction.None));
         gameDetailsMenu.AddMenuItem($"{(state.IsFinished ? "Finished" : "Not Finished")}", () => 
             new MenuResult(EMenuAction.None));
         gameDetailsMenu.AddMenuItem($"Moves: {maxMove}", () => new MenuResult(EMenuAction.None));
         gameDetailsMenu.AddMenuItem($"Winner: {(state.Winner ?? "None")}", () => new MenuResult(EMenuAction.None));
         gameDetailsMenu.AddMenuItem($"Name: {(state.GameName) ?? createdAt}", () => new MenuResult(EMenuAction.None));
-        
-        
         return gameDetailsMenu;
     }
 
@@ -97,50 +122,11 @@ public class ContinueGameController
             return new MenuResult(EMenuAction.Select, move.Value.ToString());
         });
 
-        menu.AddMenuItem("Continue from Beginning", () => 
-            new MenuResult(EMenuAction.Select, "0"));
+        menu.AddMenuItem("Start from Beginning", () => 
+            new MenuResult(EMenuAction.Select, "1"));
         menu.AddMenuItem("Continue from Last Move", () => 
             new MenuResult(EMenuAction.Select, maxMove.ToString()));
         return menu;
-    }
-    
-    private GameState? ShowGameDetailsAndPickMove(string gameId)
-    {
-        var fullState = _repo.LoadAsync(gameId, null).Result;
-        int maxMove = Math.Max(0, fullState.BoardSnapshots.Count - 1);
-        var detailsMenu = BuildGameDetailsMenu(fullState, maxMove);
-        
-        while (true)
-        {
-            var result = detailsMenu.Run();
-
-            if (result == null) return null;
-
-            if (result.Action is EMenuAction.Back or EMenuAction.MainMenu or EMenuAction.Exit)
-            {
-                return null;
-            }
-
-            if (result.Action == EMenuAction.Delete)
-            {
-                _repo.DeleteAsync(gameId).Wait();
-                Console.Clear();
-                Console.WriteLine($"Successfully deleted the game");
-                Console.WriteLine("Loading....");
-                Thread.Sleep(2000);
-                return null;
-            }
-
-            if (result.Action != EMenuAction.Select || 
-                string.IsNullOrWhiteSpace(result.Value))
-                continue;
-
-            if (!int.TryParse(result.Value, out var startMove))
-                startMove = 0;
-
-            startMove = Math.Clamp(startMove, 0, maxMove);
-            return _repo.LoadAsync(gameId, startMove).Result;
-        }
     }
     
     private int? AskMoveIndex(int maxMove)
@@ -167,6 +153,7 @@ public class ContinueGameController
 
             Console.WriteLine("Invalid move. Press any key...");
             Console.ReadKey(true);
+            Thread.Sleep(2000);
         }
     }
 }
