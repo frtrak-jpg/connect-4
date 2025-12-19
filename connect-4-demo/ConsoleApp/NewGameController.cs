@@ -82,21 +82,24 @@ public class NewGameController
     private void StartGame()
     {
         
-        /*if (CurrentConfig.Player1Type == EPlayerType.Human)
+        if (CurrentConfig.BoardWidth <= 0 || CurrentConfig.BoardHeight <= 0 || CurrentConfig.WinCondition <= 0)
         {
-            Console.WriteLine("Type in P1 name. Press ENTER to get default values");
-            var p1 = Console.ReadLine();
+            Console.Clear();
+            Console.WriteLine("Invalid configuration: BoardWidth/BoardHeight/WinCondition must be positive numbers.");
+            Console.WriteLine("Press any key...");
+            Console.ReadKey(true);
+            return;
         }
 
-        if (CurrentConfig.Player2Type == EPlayerType.Human)
+        var maxWin = Math.Min(CurrentConfig.BoardWidth, CurrentConfig.BoardHeight);
+        if (CurrentConfig.WinCondition > maxWin)
         {
-            Console.WriteLine("Type in P2 name. Press ENTER to get default values");
-            var p2 = Console.ReadLine();
-            if (!string.IsNullOrEmpty(p2))
-            {
-                
-            }
-        }*/
+            Console.Clear();
+            Console.WriteLine($"Invalid configuration: WinCondition ({CurrentConfig.WinCondition}) cannot be larger than {maxWin}.");
+            Console.WriteLine("Press any key...");
+            Console.ReadKey(true);
+            return;
+        }
         
         var gameController = new GameController(CurrentConfig, _stateRepo, _cfgRepo, null);
         gameController.GameLoop();

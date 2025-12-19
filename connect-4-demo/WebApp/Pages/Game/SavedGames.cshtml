@@ -54,10 +54,11 @@
 
                     <input type="hidden" name="MoveIndex" value="@Model.MoveIndex" />
                 </form>
-
+                <br/>
                 <div class="divider"></div>
                 
-                    <div class="card-title">Game details</div>
+                <div class="card-title">Game details</div>
+                
 
                 @if (s == null)
                 {
@@ -103,7 +104,7 @@
 
                         <input type="hidden" name="SelectedId" value="@Model.SelectedId" />
                     </form>
-
+                    <br/>
                     <div class="actions">
 
                         <form method="post" asp-page-handler="Continue" class="inline">
@@ -129,9 +130,9 @@
                 }
             </div>
 
-            <!-- RIGHT: BOARD PREVIEW -->
+  
             <div class="right">
-                <div class="label">Board preview</div>
+                <div class="label">BOARD PREVIEW</div>
 
                 @if (board == null)
                 {

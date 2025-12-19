@@ -467,19 +467,19 @@ p, span, div, li, label, small, strong {
   color: var(--muted);
 }
 
-.input{
-  background: #fff;
-  color: #000;
-  border: 1px solid rgba(0,0,0,0.18);
-}
 
 input,
 select,
-textarea {
-  background: #fff;
-  color: #000;
-  border: 1px solid rgba(0,0,0,0.18);
-  font-family: inherit;
+textarea,
+.form-control,
+.form-select,
+.form-control-plaintext,
+.input,
+.share-input {
+  background: #fff !important;
+  color: #000 !important;
+  border: 1px solid rgba(0,0,0,0.18) !important;
+  font-family: inherit !important;
 }
 
 option {

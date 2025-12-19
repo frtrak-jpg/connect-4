@@ -60,6 +60,15 @@ public static class MenuBuilder
 
         menu.AddMenuItem("Start Game", () =>
         {
+            if (!ValidateConfig(cfg, out var error))
+            {
+                Console.Clear();
+                Console.WriteLine(error);
+                Console.WriteLine("Press any key...");
+                Console.ReadKey(true);
+                return new MenuResult(EMenuAction.None);
+            }
+
             var gmController = new GameController(cfg, repoGs, repoCfg, null);
             gmController.GameLoop();
             return new MenuResult(EMenuAction.MainMenu);
@@ -100,6 +109,27 @@ public static class MenuBuilder
 
         return menu;
     }
+    
+    private static bool ValidateConfig(GameConfig cfg, out string error)
+    {
+        if (cfg.BoardWidth <= 0 || cfg.BoardHeight <= 0 || cfg.WinCondition <= 0)
+        {
+            error = "Invalid configuration: BoardWidth/BoardHeight/WinCondition must be positive numbers.";
+            return false;
+        }
+
+        var maxWin = Math.Min(cfg.BoardWidth, cfg.BoardHeight);
+        if (cfg.WinCondition > maxWin)
+        {
+            error = $"Invalid configuration: WinCondition ({cfg.WinCondition}) cannot be larger than " +
+                    $"min(BoardWidth, BoardHeight) = {maxWin}.";
+            return false;
+        }
+
+        error = "";
+        return true;
+    }
+
 
     /*public MenuResult Run(GameConfig cfg)
     {

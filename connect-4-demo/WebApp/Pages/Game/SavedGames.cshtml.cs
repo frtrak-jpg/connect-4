@@ -17,18 +17,16 @@ public class SavedGamesModel : PageModel
         _db = db;
     }
 
-    // --- GET params ---
+  
     [BindProperty(SupportsGet = true)]
     public string? SelectedId { get; set; }
 
     [BindProperty(SupportsGet = true)]
     public int MoveIndex { get; set; } = -1; // -1 = latest
 
-    // --- POST inputs ---
     [BindProperty]
     public string RenameTo { get; set; } = "";
-
-    // --- UI data ---
+    
     public List<GameListItem> Games { get; set; } = new();
     public GameState? Selected { get; set; }
     public ECellState[,]? PreviewBoard { get; set; }
@@ -47,20 +45,18 @@ public class SavedGamesModel : PageModel
         await LoadSelected();
     }
 
-    public async Task<IActionResult> OnPostSelect()
+    public IActionResult OnPostSelect()
     {
-        // dropdown submit
         return RedirectToPage(new { SelectedId, MoveIndex });
     }
 
-    public async Task<IActionResult> OnPostContinue(int p = 1)
+    public IActionResult OnPostContinue(int p = 1)
     {
         if (string.IsNullOrWhiteSpace(SelectedId))
             return RedirectToPage();
 
         // Continue from chosen move:
-        // We'll send moveCount = MoveIndex + 1 (snapshots count to keep).
-        // If MoveIndex == -1 => omit moveCount (continue from latest).
+        // We'll send moveCount = MoveIndex + 1 (snapshots count to keep)
         if (MoveIndex >= 0)
         {
             return RedirectToPage("/Game/GamePlay", new { gameId = SelectedId, p, moveCount = MoveIndex + 1 });
@@ -95,8 +91,7 @@ public class SavedGamesModel : PageModel
 
         var state = await _stateRepo.LoadAsync(SelectedId, null);
 
-        // rename save: SaveAsync(domain, gameName, id)
-        // id MUST be the same so we update existing record
+   
         await _stateRepo.SaveAsync(state, RenameTo, SelectedId);
 
         return RedirectToPage(new { SelectedId, MoveIndex });
@@ -148,7 +143,6 @@ public class SavedGamesModel : PageModel
 
         var lastIndex = Selected.BoardSnapshots.Count - 1;
 
-        // normalize MoveIndex
         if (MoveIndex < 0) MoveIndex = lastIndex;
         if (MoveIndex > lastIndex) MoveIndex = lastIndex;
 

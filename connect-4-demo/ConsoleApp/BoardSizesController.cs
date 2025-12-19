@@ -19,7 +19,11 @@ public class BoardSizesController
         menu.AddMenuItem($"Board Width: << {_cfg.BoardWidth} >>", () =>
         {
             var v = AskPositiveInt($"Width: << {_cfg.BoardWidth} >>");
-            if (v != null) _cfg.BoardWidth = v.Value;
+            if (v != null)
+            {
+                _cfg.BoardWidth = v.Value;
+                ClampWinConditionIfNeeded();
+            }
 
             return new MenuResult(EMenuAction.None, $"Board Width: << {_cfg.BoardWidth} >>");
         });
@@ -27,7 +31,11 @@ public class BoardSizesController
         menu.AddMenuItem($"Board Height: << {_cfg.BoardHeight} >>", () =>
         {
             var v = AskPositiveInt($"Board Height: << {_cfg.BoardHeight} >>");
-            if (v != null) _cfg.BoardHeight = v.Value;
+            if (v != null)
+            {
+                _cfg.BoardHeight = v.Value;
+                ClampWinConditionIfNeeded();
+            }
 
             return new MenuResult(EMenuAction.None, $"Board Height: << {_cfg.BoardHeight} >>");
         });
@@ -42,6 +50,19 @@ public class BoardSizesController
 
         
         return menu.Run() ?? new MenuResult(EMenuAction.Back);
+    }
+    
+    private void ClampWinConditionIfNeeded()
+    {
+        var maxWin = Math.Min(_cfg.BoardWidth, _cfg.BoardHeight);
+        if (_cfg.WinCondition <= maxWin) return;
+
+        Console.Clear();
+        Console.WriteLine("Win Condition is too large for the new board size.");
+        Console.WriteLine($"Max WinCon allowed is {maxWin}. It will be adjusted automatically.");
+        _cfg.WinCondition = maxWin;
+        Console.WriteLine("Press any key...");
+        Console.ReadKey(true);
     }
 
     private static int? AskPositiveInt(string title)
