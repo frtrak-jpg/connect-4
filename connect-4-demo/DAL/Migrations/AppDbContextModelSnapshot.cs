@@ -107,6 +107,9 @@ namespace DAL.Migrations
                     b.Property<Guid>("GameStateId")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("JoinToken")
                         .IsRequired()
                         .HasMaxLength(64)

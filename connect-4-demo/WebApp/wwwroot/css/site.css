@@ -374,26 +374,31 @@ body{
 
 /* ===== Saved Games layout ===== */
 
-.saved-games-layout {
-  align-items: flex-start;
-}
-
-/* Left column (details) */
-.saved-games-left {
-  max-width: 420px;
-}
-
 /* Make ALL text inside details white */
 .saved-games-details,
 .saved-games-details * {
   color: var(--text);
 }
 
-/* Right column (board preview) */
-.saved-games-board {
+.saved-games-layout {
   display: flex;
+  flex-direction: column;
   align-items: center;
+  gap: 22px;
 }
+
+.saved-games-left {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.saved-games-board {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
 
 
 /* =========================================================
@@ -402,14 +407,6 @@ body{
    ========================================================= */
 
 /* 1) Make ALL regular text inherit the same white theme */
-body,
-p, span, div, li, dt, dd,
-h1, h2, h3, h4, h5, h6,
-label, small, strong, em,
-th, td, caption {
-  color: var(--text) !important;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-}
 
 /* 2) Stable typography */
 body { font-size: 16px; line-height: 1.45; }
@@ -442,34 +439,58 @@ small {
 }
 
 /* 5) Forms: keep readable white text on dark background */
-input,
-select,
-textarea,
-option {
-  color: var(--text) !important;
-  font-family: inherit;
-}
 
 /* Bootstrap controls */
-.form-control,
-.form-select {
-  color: var(--text) !important;
-  background: rgba(0,0,0,0.22) !important;
-  border-color: rgba(255,255,255,0.14) !important;
-}
+
 
 .form-check-label {
   color: var(--text) !important;
 }
 
-::placeholder {
-  color: var(--muted) !important;
-  opacity: 1;
-}
 
 /* 6) Tables / hr often look “light theme” by default */
 hr { border-color: rgba(255,255,255,0.12); opacity: 1; }
 table { color: var(--text) !important; }
 
-/* 7) Safety: DO NOT style board/cell backgrounds here (render untouched) */
+body {
+  color: var(--text);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6,
+p, span, div, li, label, small, strong {
+  color: var(--text);
+}
+
+.muted,
+.text-muted {
+  color: var(--muted);
+}
+
+.input{
+  background: #fff;
+  color: #000;
+  border: 1px solid rgba(0,0,0,0.18);
+}
+
+input,
+select,
+textarea {
+  background: #fff;
+  color: #000;
+  border: 1px solid rgba(0,0,0,0.18);
+  font-family: inherit;
+}
+
+option {
+  color: #000;
+  background: #fff;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(0,0,0,0.55);
+  opacity: 1;
+}
+
 

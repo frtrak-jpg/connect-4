@@ -10,6 +10,7 @@ var json = false;
 
 if (!json)
 {
+    
     services.AddDbContext<AppDbContext>(opt =>
         opt.UseSqlite(GetConnectionString()));
 

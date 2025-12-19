@@ -3,6 +3,7 @@ using DAL;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace WebApp.Pages.Game;
 
@@ -10,14 +11,18 @@ public class NewGameModel : PageModel
 {
     private readonly IRepoGameConfig<GameConfig> _configRepo;
     private readonly IRepoGameState<GameState> _stateRepo;
+    private readonly AppDbContext _dbContext;
+    private readonly  MultiplayerSessionRepoEf _multiplayerSessionRepoEf;
 
-    public NewGameModel(IRepoGameConfig<GameConfig> configRepo, IRepoGameState<GameState> stateRepo)
+    public NewGameModel(IRepoGameConfig<GameConfig> configRepo, IRepoGameState<GameState> stateRepo,
+        AppDbContext dbContext, MultiplayerSessionRepoEf multiRepoEf)
     {
         _configRepo = configRepo;
         _stateRepo = stateRepo;
+        _dbContext = dbContext;
+        _multiplayerSessionRepoEf = multiRepoEf;
     }
-
-    // Dropdown data
+    
     public List<SelectListItem> ConfigOptions { get; set; } = new();
     [BindProperty] public bool UsePresetConfig { get; set; } = true;
 
@@ -25,13 +30,10 @@ public class NewGameModel : PageModel
     [BindProperty] public int BoardHeight { get; set; } = 6;
     [BindProperty] public int WinCondition { get; set; } = 4;
     
-// Для UI: есть ли вообще конфиги
     public bool HasConfigs => ConfigOptions.Count > 0;
-
-    // Form fields
+    
     [BindProperty] public string? SelectedConfigId { get; set; }
-
-    // Values: "HvH", "HvAI", "AIvAI"
+    
     [BindProperty] public string Mode { get; set; } = "HvH";
 
     [BindProperty] public string Player1Name { get; set; } = "Player 1";
@@ -54,11 +56,10 @@ public class NewGameModel : PageModel
         }
         else
         {
-            UsePresetConfig = false; // если конфигов нет — сразу ручной режим
+            UsePresetConfig = false;
         }
 
         
-        // default select first config
         if (string.IsNullOrWhiteSpace(SelectedConfigId) && ConfigOptions.Count > 0)
         {
             SelectedConfigId = ConfigOptions[0].Value;
@@ -68,13 +69,12 @@ public class NewGameModel : PageModel
     public async Task<IActionResult> OnPost()
     {
         await LoadConfigOptions();
-        // Если включили preset — подтягиваем значения из выбранной конфигурации,
-        // чтобы UI сразу показал актуальные (и держал их disabled).
+       
         if (UsePresetConfig)
         {
             if (!HasConfigs)
             {
-                UsePresetConfig = false; // нет конфигов — принудительно manual
+                UsePresetConfig = false;
                 return Page();
             }
 
@@ -87,8 +87,6 @@ public class NewGameModel : PageModel
         }
         else
         {
-            // Manual: можно слегка "поджать" WinCondition под размер доски,
-            // чтобы не зависнуть в невалидном состоянии при переключении.
             var maxWin = Math.Min(BoardWidth, BoardHeight);
             if (WinCondition > maxWin) WinCondition = maxWin;
             if (WinCondition < 3) WinCondition = 3;
@@ -100,27 +98,24 @@ public class NewGameModel : PageModel
 
     public async Task<IActionResult> OnPostStart() {
     await LoadConfigOptions();
-
-    // sanitize names
+    
     Player1Name = (Player1Name ?? "").Trim();
     Player2Name = (Player2Name ?? "").Trim();
 
     if (Player1Name.Length == 0) Player1Name = "Player 1";
     if (Player2Name.Length == 0) Player2Name = "Player 2";
 
-    // HvH: names cannot be the same
+
     if (Mode == "HvH" && string.Equals(Player1Name, Player2Name, StringComparison.OrdinalIgnoreCase))
     {
         ErrorMessage = "Player names cannot be the same.";
         return Page();
     }
-
-    // -------- choose config source: preset or manual --------
+    
     GameConfig config;
 
     if (UsePresetConfig)
     {
-        // preset selected
         if (ConfigOptions.Count == 0)
         {
             ErrorMessage = "No configurations found. Switch to Manual mode.";
@@ -134,15 +129,13 @@ public class NewGameModel : PageModel
         }
 
         config = await _configRepo.LoadAsync(SelectedConfigId);
-
-        // (optional) keep manual fields in sync in UI
+        
         BoardWidth = config.BoardWidth;
         BoardHeight = config.BoardHeight;
         WinCondition = config.WinCondition;
     }
     else
     {
-        // manual picked
         if (BoardWidth < 5 || BoardWidth > 10 || BoardHeight < 5 || BoardHeight > 10)
         {
             ErrorMessage = "Board size must be between 5 and 10.";
@@ -164,8 +157,7 @@ public class NewGameModel : PageModel
             Name = $"Custom {BoardWidth}x{BoardHeight} Connect {WinCondition}"
         };
     }
-
-    // -------- apply mode -> player types --------
+    
     switch (Mode)
     {
         case "HvH":
@@ -190,13 +182,21 @@ public class NewGameModel : PageModel
             ErrorMessage = "Invalid game mode.";
             return Page();
     }
-
-    // create + save
+    
     var state = new GameState(config, player1Name: Player1Name, player2Name: Player2Name);
     var gameId = await _stateRepo.SaveAsync(state, gameName: null, id: null);
+    
+    string? join = null;
+    if (Mode == "HvH")
+    {
+        join = await _multiplayerSessionRepoEf.GetOrCreateJoinTokenAsync(Guid.Parse(gameId));
+    }
 
-    return RedirectToPage("/Game/GamePlay", new { gameId, p = 1 });
+    return RedirectToPage("/Game/GamePlay", new { gameId, join, p = 1 });
+
 }
+    
+    private static string NewJoinToken() => Guid.NewGuid().ToString("N");
 
     
     public async Task<IActionResult> OnPostApplyConfig()

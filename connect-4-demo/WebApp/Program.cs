@@ -31,6 +31,7 @@ builder.Services.AddScoped<IRepoGameConfig<GameConfig>,GameConfigRepoEf>();
 //builder.Services.AddScoped<IRepoGameState<GameState>, GameStateRepoJson>();
 //builder.Services.AddScoped<IRepoGameConfig<GameConfig>,GameConfigRepoJson>();
 builder.Services.AddScoped<IRepoGameState<GameState>, GameStateRepoEf>();
+builder.Services.AddScoped<MultiplayerSessionRepoEf, MultiplayerSessionRepoEf>();
 
 // Add services to the container.
 builder.Services.AddRazorPages();

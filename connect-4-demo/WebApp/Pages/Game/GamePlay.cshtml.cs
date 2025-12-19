@@ -13,13 +13,14 @@ public class GamePlayModel : PageModel
     private readonly AppDbContext _db;
     private readonly ILogger<GamePlayModel> _logger;
     
-
+    private readonly MultiplayerSessionRepoEf _multiplayerSession;
     public GamePlayModel(IRepoGameState<GameState> stateRepo, 
-        AppDbContext db, ILogger<GamePlayModel> logger)
+        AppDbContext db, ILogger<GamePlayModel> logger, MultiplayerSessionRepoEf mPlayer)
     {
         _stateRepo = stateRepo;
         _db = db;
         _logger = logger;
+        _multiplayerSession = mPlayer;
     }
     
     [BindProperty(SupportsGet = true)]
@@ -57,11 +58,12 @@ public class GamePlayModel : PageModel
 
     public async Task OnGet()
     {
+        await ResolveGameIdFromJoinTokenIfNeeded();
         await LoadGame();
 
-        if (State == null || GameBrain == null) return;
+        if (State == null || GameBrain == null || GameId == null) return;
 
-        BuildShareUrl();
+        await BuildShareUrlAsync();
 
         CurrentTurn = State.BoardSnapshots.Count;
         ComputeIsMyTurn();
@@ -77,8 +79,9 @@ public class GamePlayModel : PageModel
 
     public async Task<IActionResult> OnPostMove(int column)
     {
-        BuildShareUrl();
+        await ResolveGameIdFromJoinTokenIfNeeded();
         await LoadGame();
+        await BuildShareUrlAsync();
 
         if (State == null || GameBrain == null) return Page();
 
@@ -157,7 +160,8 @@ public class GamePlayModel : PageModel
         if (!string.IsNullOrWhiteSpace(GameId)) return;
         if (string.IsNullOrWhiteSpace(Join)) return;
 
-        var session = await _db.MultiplayerSessions.FirstOrDefaultAsync(s => s.JoinToken == Join);
+        var session = await _db.MultiplayerSessions
+            .FirstOrDefaultAsync(s => s.JoinToken == Join && s.IsActive);
         if (session == null)
         {
             ErrorMessage = "Invalid join link.";
@@ -221,13 +225,11 @@ public class GamePlayModel : PageModel
         if (State.IsFinished) return;
         if (!GameBrain.IsCurrentPlayerAi()) return;
 
-        // Твой GameBrain.ProcessAiMove() возвращает y (как у тебя в консоли).
-        var y = GameBrain.ProcessAiMove();
+        
+        var (x, y) = GameBrain.ProcessAiMove();
 
-        // Чтобы проверить победу, нужен x. Самый надёжный вариант — найти разницу в snapshots:
         CurrentTurn += 1;
-        var (x, yy) = FindLastMove(State);
-        var win = (x >= 0 && yy >= 0) ? GameBrain.GetWinner(x, yy) : ECellState.Empty;
+        var win = (x >= 0 && y >= 0) ? GameBrain.GetWinner(x, y) : ECellState.Empty;
 
         ApplyWinner(win);
 
@@ -236,7 +238,7 @@ public class GamePlayModel : PageModel
 
     private void ApplyWinner(ECellState winCell)
     {
-        if (State == null || GameBrain == null) return;
+        if (State == null || GameBrain == null || GameId == null) return;
         
         if (winCell == ECellState.RWIN)
         {
@@ -257,35 +259,26 @@ public class GamePlayModel : PageModel
         }
     }
 
-    private void BuildShareUrl()
+    private async Task BuildShareUrlAsync()
     {
-        if (string.IsNullOrWhiteSpace(GameId)) return;
+        if (string.IsNullOrWhiteSpace(GameId) || State == null) return;
+        
+        if (State.GameConfig.Player1Type != EPlayerType.Human ||
+            State.GameConfig.Player2Type != EPlayerType.Human)
+        {
+            ShareUrl = null;
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(Join))
+        {
+            Join = await _multiplayerSession.GetOrCreateJoinTokenAsync(Guid.Parse(GameId));
+        }
 
         var request = HttpContext.Request;
-        var otherP = P == 1 ? 2 : 1;
-
-        // Вариант 1: share по gameId (проще)
-        ShareUrl = $"{request.Scheme}://{request.Host}/Game/GamePlay?gameId={GameId}&p={otherP}";
-
-        // Вариант 2: если у тебя join token — можно отдавать его вместо gameId
-        // ShareUrl = $"{request.Scheme}://{request.Host}/Game/GamePlay?join={Join}&p={otherP}";
+        ShareUrl = $"{request.Scheme}://{request.Host}/Game/GamePlay?join={Join}&p=2";
     }
 
-    private static (int x, int y) FindLastMove(GameState state)
-    {
-        if (state.BoardSnapshots.Count < 2) return (-1, -1);
 
-        var prev = state.BoardSnapshots[^2];
-        var curr = state.BoardSnapshots[^1];
-
-        for (int x = 0; x < curr.Length; x++)
-        {
-            for (int y = 0; y < curr[x].Length; y++)
-            {
-                if (prev[x][y] != curr[x][y] && curr[x][y] != ECellState.Empty)
-                    return (x, y);
-            }
-        }
-        return (-1, -1);
-    }
+   
 }

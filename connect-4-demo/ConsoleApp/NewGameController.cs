@@ -48,8 +48,7 @@ public class NewGameController
 
             var pick = listMenu.Run();
             if (pick == null) continue;
-
-            // Важно: эти действия должны пробрасываться наверх
+            
             if (pick.Action is EMenuAction.Back or EMenuAction.MainMenu or EMenuAction.Exit)
                 return pick;
 
@@ -60,7 +59,6 @@ public class NewGameController
 
             var startMenuResult = StartFromPickedMenu();
 
-            // Вот ключ: Back => вернуться к списку конфигов (а не в New Game)
             if (startMenuResult.Action == EMenuAction.Back)
                 continue;
 
